@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AllenShores PH - Function Decomposition / DFD</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#fff; margin:16px; }
+  svg text { font-family: Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div id="diagram"></div>
+
+<script>
+// ============ DATA: system functions per role ============
+const TITLE = 'AllenShores PH';
+const BRANCHES = [
+  { name: 'USER', groups: [
+    { name: 'BEACHES', items: ['View Beach List','Search Beaches','View Beach Details','Compare Beaches'] },
+    { name: 'BOOKING', items: ['Create Booking','View Booking','Cancel Booking'] },
+    { name: 'BOOKMARKS', items: ['View Favorite List','Add to Favorites','Remove from Favorites'] },
+    { name: 'REVIEWS', items: ['Submit Rating & Review','View Reviews'] },
+  ]},
+  { name: 'ADMIN', groups: [
+    { name: 'DASHBOARD', items: ['View Overall Stats','Recent Activity','Booking Trends'] },
+    { name: 'BEACH\nMANAGEMENT', items: ['List of Beaches','Add Beach','Update Beach','Delete Beach','Manage Images'] },
+    { name: 'BOOKING\nMANAGEMENT', items: ['List Bookings','Update Status','Delete Booking','Send Email'] },
+    { name: 'REVIEW\nMANAGEMENT', items: ['View Reviews','Delete Review'] },
+    { name: 'ACCOUNT\nMANAGEMENT', items: ['List Admins','Add Admin','Update Admin','Delete Admin'] },
+    { name: 'REPORTS', items: ['Summary Report','Bookings Report','Beaches Report','Monthly Report','Reviews Report'] },
+  ]},
+  { name: 'BEACH OWNER\n/ STAFF', groups: [
+    { name: 'DASHBOARD', items: ['View Stats','Recent Bookings','Booking Trend'] },
+    { name: 'BEACH\nPROFILE', items: ['View Beach','Update Beach Info','Manage Images'] },
+    { name: 'PROPERTY\nMANAGEMENT', items: ['List Cottages / Rooms','Add Property','Update Property','Delete Property'] },
+    { name: 'BOOKING\nMANAGEMENT', items: ['List Bookings','Update Status','Delete Booking','Send Email'] },
+    { name: 'REVIEW\nMANAGEMENT', items: ['View Reviews','Delete Review'] },
+    { name: 'STAFF\nMANAGEMENT', items: ['List Staff','Add Staff','Update Staff','Delete Staff'] },
+    { name: 'REPORTS', items: ['Summary Report','Bookings Report','Monthly Report','Reviews Report'] },
+  ]},
+];
+
+// ============ LAYOUT CONSTANTS ============
+const M = 40;              // page margin
+const COL_W = 132, COL_PITCH = 150, BRANCH_GAP = 50;
+const TITLE_Y = 28, TITLE_W = 300, TITLE_H = 52;
+const BR_Y = 130, BR_W = 150, BR_H = 44;
+const HD_Y = 230, HD_H = 46;
+const IT_Y0 = 316, IT_H = 40, IT_GAP = 12, IT_PITCH = IT_H + IT_GAP;
+const BUS1 = TITLE_Y + TITLE_H + 22;            // title -> branch bus y
+const BUS2 = BR_Y + BR_H + 20;                  // branch -> headers bus y
+
+// assign x to each column
+let cx = M;
+BRANCHES.forEach(b => {
+  b.groups.forEach(g => { g.x = cx; cx += COL_PITCH; });
+  cx += BRANCH_GAP;
+  b.x0 = b.groups[0].x;
+  b.x1 = b.groups[b.groups.length-1].x + COL_W;
+  b.cx = (b.x0 + b.x1) / 2;
+});
+const W = cx - BRANCH_GAP + M;
+const maxItems = Math.max(...BRANCHES.flatMap(b => b.groups.map(g => g.items.length)));
+const H = IT_Y0 + maxItems * IT_PITCH + 60;
+
+// ============ SVG BUILDERS ============
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rect = (x,y,w,h,rx=2) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
+const line = p => `<path d="M${p.join(' L')}" fill="none" stroke="#000" stroke-width="1.1"/>`;
+const txt = (x,y,s,size=11,bold=false) => {
+  const lines = s.split('\n');
+  const dy0 = -(lines.length-1)*7;
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}"${bold?' font-weight="bold"':''}>` +
+    lines.map((l,i)=>`<tspan x="${x}" dy="${i===0?dy0:14}">${esc(l)}</tspan>`).join('') + `</text>`;
+};
+// wrap long labels into <=2 lines
+const wrap = s => {
+  if (s.includes('\n')) return s;
+  if (s.length <= 18) return s;
+  const w = s.split(' '); let best = s, bd = 1e9;
+  for (let i=1;i<w.length;i++){
+    const a = w.slice(0,i).join(' '), b = w.slice(i).join(' ');
+    const d = Math.abs(a.length-b.length);
+    if (d<bd){bd=d;best=a+'\n'+b;}
+  }
+  return best;
+};
+
+let s = '';
+// ---- title ----
+s += rect(W/2 - TITLE_W/2, TITLE_Y, TITLE_W, TITLE_H, 8);
+s += txt(W/2, TITLE_Y + TITLE_H/2 + 6, TITLE, 19, true);
+
+// ---- title -> branch bus ----
+s += line([`${W/2},${TITLE_Y+TITLE_H}`, `${W/2},${BUS1}`]);
+s += line([`${BRANCHES[0].cx},${BUS1}`, `${BRANCHES[BRANCHES.length-1].cx},${BUS1}`]);
+
+BRANCHES.forEach(b => {
+  // drop from bus to branch box
+  s += line([`${b.cx},${BUS1}`, `${b.cx},${BR_Y}`]);
+  s += rect(b.cx - BR_W/2, BR_Y, BR_W, BR_H, 6);
+  s += txt(b.cx, BR_Y + BR_H/2 + 4, b.name, 13, true);
+
+  // branch -> group headers bus
+  const gcx0 = b.groups[0].x + COL_W/2, gcx1 = b.groups[b.groups.length-1].x + COL_W/2;
+  s += line([`${b.cx},${BR_Y+BR_H}`, `${b.cx},${BUS2}`]);
+  s += line([`${gcx0},${BUS2}`, `${gcx1},${BUS2}`]);
+
+  b.groups.forEach(g => {
+    const gcx = g.x + COL_W/2;
+    s += line([`${gcx},${BUS2}`, `${gcx},${HD_Y}`]);
+    s += rect(g.x, HD_Y, COL_W, HD_H, 6);
+    s += txt(gcx, HD_Y + HD_H/2 + 4, g.name, 11, true);
+
+    // right-side spine connecting sub-items
+    const spineX = g.x + COL_W + 13;
+    const lastMid = IT_Y0 + (g.items.length-1)*IT_PITCH + IT_H/2;
+    s += line([`${gcx},${HD_Y+HD_H}`, `${gcx},${HD_Y+HD_H+8}`, `${spineX},${HD_Y+HD_H+8}`, `${spineX},${lastMid}`]);
+    g.items.forEach((it,i) => {
+      const iy = IT_Y0 + i*IT_PITCH, mid = iy + IT_H/2;
+      s += rect(g.x, iy, COL_W, IT_H, 6);
+      s += txt(gcx, mid + 4, wrap(it), 10.5);
+      s += line([`${spineX},${mid}`, `${g.x + COL_W},${mid}`]);
+    });
+  });
+});
+
+// caption
+s += `<text x="${W/2}" y="${H-14}" text-anchor="middle" font-size="14" font-style="italic">Figure 2. Functional Decomposition Diagram of AllenShores PH: Web-Based Beach Comparison &amp; Booking System</text>`;
+
+document.getElementById('diagram').innerHTML =
+  `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Table, Button, Badge } from 'react-bootstrap';
-import { FaTrash, FaPlus, FaStar, FaMapMarkerAlt, FaHome, FaBed, FaCheckCircle, FaTimesCircle, FaTag, FaMoneyBillWave, FaUtensils, FaBuilding } from 'react-icons/fa';
+import { FaTrash, FaPlus, FaStar, FaMapMarkerAlt, FaHome, FaBed, FaCheckCircle, FaTimesCircle, FaTag, FaMoneyBillWave, FaUtensils, FaBuilding, FaListUl } from 'react-icons/fa';
 import { useCompare } from '../../context/CompareContext';
 import StarRating from '../../components/common/StarRating';
 
@@ -64,6 +64,28 @@ const Compare = () => {
             </span>
           )
         },
+      ]
+    },
+    {
+      title: 'Amenities & Facilities',
+      fields: [
+        {
+          key: 'amenities',
+          label: 'Available Amenities',
+          icon: <FaListUl />,
+          render: (val) => {
+            if (!val || val.length === 0) return <span className="text-muted">No amenities listed</span>;
+            return (
+              <div className="d-flex flex-wrap gap-1 justify-content-center">
+                {val.map(a => (
+                  <span key={a} style={{ background: 'rgba(0,119,182,0.08)', border: '1px solid rgba(0,119,182,0.2)', borderRadius: '8px', padding: '2px 8px', fontSize: '0.78rem', color: '#0077b6', fontWeight: 500 }}>
+                    <FaCheckCircle className="me-1" style={{ fontSize: '0.65rem' }} />{a}
+                  </span>
+                ))}
+              </div>
+            );
+          }
+        }
       ]
     },
     {

@@ -3,7 +3,7 @@ import { Card, Row, Col, Form, Button, Table, Badge, Tabs, Tab } from 'react-boo
 import { 
   FaFileAlt, FaCalendarAlt, FaUmbrellaBeach, 
   FaUsers, FaStar, FaChartBar, FaFilePdf, FaFileExcel,
-  FaCheckCircle, FaClock, FaTimesCircle
+  FaCheckCircle, FaClock, FaTimesCircle, FaTrophy
 } from 'react-icons/fa';
 import { reportsAPI } from '../../services/api';
 import Loading from '../../components/common/Loading';
@@ -369,35 +369,77 @@ const AdminReports = () => {
                   <h5 className="mb-0 fw-bold">Booking Status Breakdown</h5>
                 </Card.Header>
                 <Card.Body>
-                  <Row className="g-3">
-                    <Col xs={12} md={4}>
-                      <div className="d-flex align-items-center gap-3 p-3 bg-light rounded">
-                        <FaCheckCircle size={32} className="text-success" />
+                  {(() => {
+                    const total = summary.totalBookings || 1;
+                    const confirmed = summary.confirmedBookings || 0;
+                    const pending = summary.pendingBookings || 0;
+                    const cancelled = summary.cancelledBookings || 0;
+                    const pct = (n) => Math.round((n / total) * 100);
+                    return (
+                      <>
+                        <Row className="g-3 mb-4">
+                          <Col xs={12} md={4}>
+                            <div className="p-3 rounded" style={{ background: 'rgba(25,135,84,0.07)', border: '1px solid rgba(25,135,84,0.15)' }}>
+                              <div className="d-flex align-items-center gap-3 mb-2">
+                                <FaCheckCircle size={28} className="text-success" />
+                                <div>
+                                  <h4 className="fw-bold mb-0 text-success">{confirmed}</h4>
+                                  <small className="text-muted">Confirmed · {pct(confirmed)}%</small>
+                                </div>
+                              </div>
+                              <div style={{ height: '8px', background: '#e9ecef', borderRadius: '4px', overflow: 'hidden' }}>
+                                <div style={{ width: `${pct(confirmed)}%`, height: '100%', background: '#198754', borderRadius: '4px', transition: 'width 0.5s' }} />
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={12} md={4}>
+                            <div className="p-3 rounded" style={{ background: 'rgba(255,193,7,0.07)', border: '1px solid rgba(255,193,7,0.2)' }}>
+                              <div className="d-flex align-items-center gap-3 mb-2">
+                                <FaClock size={28} className="text-warning" />
+                                <div>
+                                  <h4 className="fw-bold mb-0 text-warning">{pending}</h4>
+                                  <small className="text-muted">Pending · {pct(pending)}%</small>
+                                </div>
+                              </div>
+                              <div style={{ height: '8px', background: '#e9ecef', borderRadius: '4px', overflow: 'hidden' }}>
+                                <div style={{ width: `${pct(pending)}%`, height: '100%', background: '#ffc107', borderRadius: '4px', transition: 'width 0.5s' }} />
+                              </div>
+                            </div>
+                          </Col>
+                          <Col xs={12} md={4}>
+                            <div className="p-3 rounded" style={{ background: 'rgba(220,53,69,0.07)', border: '1px solid rgba(220,53,69,0.15)' }}>
+                              <div className="d-flex align-items-center gap-3 mb-2">
+                                <FaTimesCircle size={28} className="text-danger" />
+                                <div>
+                                  <h4 className="fw-bold mb-0 text-danger">{cancelled}</h4>
+                                  <small className="text-muted">Cancelled · {pct(cancelled)}%</small>
+                                </div>
+                              </div>
+                              <div style={{ height: '8px', background: '#e9ecef', borderRadius: '4px', overflow: 'hidden' }}>
+                                <div style={{ width: `${pct(cancelled)}%`, height: '100%', background: '#dc3545', borderRadius: '4px', transition: 'width 0.5s' }} />
+                              </div>
+                            </div>
+                          </Col>
+                        </Row>
+                        {/* Stacked bar */}
                         <div>
-                          <h4 className="fw-bold mb-0 text-success">{summary.confirmedBookings}</h4>
-                          <small className="text-muted">Confirmed</small>
+                          <div className="d-flex justify-content-between mb-1" style={{ fontSize: '0.8rem', color: '#6b7280' }}>
+                            <span>Overall Booking Distribution ({total} total)</span>
+                          </div>
+                          <div style={{ height: '14px', background: '#e9ecef', borderRadius: '8px', overflow: 'hidden', display: 'flex' }}>
+                            <div style={{ width: `${pct(confirmed)}%`, background: '#198754', transition: 'width 0.5s' }} title={`Confirmed: ${confirmed}`} />
+                            <div style={{ width: `${pct(pending)}%`, background: '#ffc107', transition: 'width 0.5s' }} title={`Pending: ${pending}`} />
+                            <div style={{ width: `${pct(cancelled)}%`, background: '#dc3545', transition: 'width 0.5s' }} title={`Cancelled: ${cancelled}`} />
+                          </div>
+                          <div className="d-flex gap-3 mt-2" style={{ fontSize: '0.78rem' }}>
+                            <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#198754', borderRadius: 2, marginRight: 4 }} />Confirmed</span>
+                            <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#ffc107', borderRadius: 2, marginRight: 4 }} />Pending</span>
+                            <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#dc3545', borderRadius: 2, marginRight: 4 }} />Cancelled</span>
+                          </div>
                         </div>
-                      </div>
-                    </Col>
-                    <Col xs={12} md={4}>
-                      <div className="d-flex align-items-center gap-3 p-3 bg-light rounded">
-                        <FaClock size={32} className="text-warning" />
-                        <div>
-                          <h4 className="fw-bold mb-0 text-warning">{summary.pendingBookings}</h4>
-                          <small className="text-muted">Pending</small>
-                        </div>
-                      </div>
-                    </Col>
-                    <Col xs={12} md={4}>
-                      <div className="d-flex align-items-center gap-3 p-3 bg-light rounded">
-                        <FaTimesCircle size={32} className="text-danger" />
-                        <div>
-                          <h4 className="fw-bold mb-0 text-danger">{summary.cancelledBookings}</h4>
-                          <small className="text-muted">Cancelled</small>
-                        </div>
-                      </div>
-                    </Col>
-                  </Row>
+                      </>
+                    );
+                  })()}
                 </Card.Body>
               </Card>
             )}
@@ -429,36 +471,59 @@ const AdminReports = () => {
                 </Button>
               </Card.Header>
               <Card.Body className="p-0">
-                <Table responsive hover className="mb-0">
-                  <thead>
-                    <tr>
-                      <th>Beach</th>
-                      <th>Location</th>
-                      <th>Price</th>
-                      <th>Rating</th>
-                      <th>Reviews</th>
-                      <th>Bookings</th>
-                      <th>Guests</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {beachesReport.map(beach => (
-                      <tr key={beach.id}>
-                        <td><strong>{beach.name}</strong></td>
-                        <td>{beach.location}</td>
-                        <td>₱{beach.price}</td>
-                        <td>
-                          <Badge bg="warning" className="d-flex align-items-center gap-1" style={{ width: 'fit-content' }}>
-                            <FaStar /> {beach.avg_rating}
-                          </Badge>
-                        </td>
-                        <td>{beach.review_count}</td>
-                        <td>{beach.booking_count}</td>
-                        <td>{beach.total_guests}</td>
+                {beachesReport.length === 0 ? (
+                  <div className="text-center py-5 text-muted">
+                    <FaUmbrellaBeach size={40} className="mb-3" />
+                    <p>No beach data available yet.</p>
+                  </div>
+                ) : (
+                  <Table responsive hover className="mb-0">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Beach</th>
+                        <th>Location</th>
+                        <th>Price</th>
+                        <th>Rating</th>
+                        <th>Reviews</th>
+                        <th>Bookings</th>
+                        <th>Guests</th>
+                        <th>Booking Rate</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </Table>
+                    </thead>
+                    <tbody>
+                      {beachesReport.map((beach, idx) => {
+                        const maxBookings = Math.max(...beachesReport.map(b => b.booking_count || 0), 1);
+                        const rate = Math.round(((beach.booking_count || 0) / maxBookings) * 100);
+                        return (
+                          <tr key={beach.id}>
+                            <td className="text-muted">{idx + 1}</td>
+                            <td><strong>{beach.name}</strong></td>
+                            <td className="text-muted">{beach.location}</td>
+                            <td>₱{beach.price}</td>
+                            <td>
+                              <span className="d-flex align-items-center gap-1">
+                                <FaStar className="text-warning" style={{ fontSize: '0.8rem' }} />
+                                <strong>{beach.avg_rating || '—'}</strong>
+                              </span>
+                            </td>
+                            <td>{beach.review_count}</td>
+                            <td><Badge bg="primary">{beach.booking_count}</Badge></td>
+                            <td>{beach.total_guests}</td>
+                            <td style={{ minWidth: '120px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ flex: 1, height: '8px', background: '#e9ecef', borderRadius: '4px', overflow: 'hidden' }}>
+                                  <div style={{ width: `${rate}%`, height: '100%', background: '#0077b6', borderRadius: '4px' }} />
+                                </div>
+                                <small className="text-muted">{rate}%</small>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </Table>
+                )}
               </Card.Body>
             </Card>
           </Tab>

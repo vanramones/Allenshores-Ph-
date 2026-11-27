@@ -24,11 +24,18 @@ require('dotenv').config();
     const client = await pool.connect();
     console.log('✅ Connected!');
 
-    const schemaPath = path.join(__dirname, 'schema-postgres.sql');
-    const schema = fs.readFileSync(schemaPath, 'utf8');
+    const schemaFiles = [
+      'schema-postgres.sql',
+      'schema-owners.sql',
+      'schema-properties.sql'
+    ];
 
-    console.log('Running schema...');
-    await client.query(schema);
+    for (const file of schemaFiles) {
+      const schemaPath = path.join(__dirname, file);
+      const schema = fs.readFileSync(schemaPath, 'utf8');
+      console.log(`Running ${file}...`);
+      await client.query(schema);
+    }
     console.log('✅ Schema and seed data applied successfully!');
 
     // Verify tables

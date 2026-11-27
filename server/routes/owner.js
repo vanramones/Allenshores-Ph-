@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const authMiddleware = require('../middleware/auth');
-const { sendEmail, getLogoDataUri } = require('../utils/email');
+const { sendEmail, getLogoUrl } = require('../utils/email');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs').promises;
+const fsSync = require('fs');
 const bcrypt = require('bcryptjs');
 
 // Cloudinary setup for image uploads (works on Vercel)
@@ -609,9 +610,14 @@ router.put('/beach', (req, res, next) => {
       price, price_level, type, description,
       cottage_available, cottage_count, cottage_price,
       room_available, room_count, room_price,
-      water_temp, weather_info,
+      water_temp, weather_info, amenities,
       deletedImages, primaryImageId
     } = req.body;
+
+    let amenitiesArr = [];
+    if (amenities) {
+      try { amenitiesArr = JSON.parse(amenities); } catch { amenitiesArr = []; }
+    }
 
     // Update beach details (only the owner's beach)
     await client.query(
@@ -620,12 +626,12 @@ router.put('/beach', (req, res, next) => {
         price = $4, price_level = $5, type = $6, description = $7,
         cottage_available = $8, cottage_count = $9, cottage_price = $10,
         room_available = $11, room_count = $12, room_price = $13,
-        water_temp = $14, weather_info = $15
-      WHERE id = $16`,
+        water_temp = $14, weather_info = $15, amenities = $16
+      WHERE id = $17`,
       [name, location, region, price, price_level, type, description,
        toBool(cottage_available), cottage_count || 0, cottage_price || '0',
        toBool(room_available), room_count || 0, room_price || '0',
-       water_temp || null, weather_info || null,
+       water_temp || null, weather_info || null, amenitiesArr,
        beachId]
     );
 
@@ -779,8 +785,21 @@ router.post('/bookings/:id/email', async (req, res) => {
     }
 
     const booking = rows[0];
-    const logo = getLogoDataUri();
-    const beachImage = booking.beach_image || null;
+    const logo = getLogoUrl();
+    // Resolve beach image for email: absolute URLs pass through,
+    // local /uploads files are attached as CID so they render in Gmail,
+    // anything else falls back to the gradient banner.
+    const attachments = [];
+    let beachImage = null;
+    if (booking.beach_image && /^https?:\/\//i.test(booking.beach_image)) {
+      beachImage = booking.beach_image;
+    } else if (booking.beach_image) {
+      const absPath = path.join(__dirname, '..', '..', booking.beach_image.replace(/^\/+/, ''));
+      if (fsSync.existsSync(absPath)) {
+        attachments.push({ filename: path.basename(absPath), path: absPath, cid: 'beachimage' });
+        beachImage = 'cid:beachimage';
+      }
+    }
     const clientUrl = process.env.CLIENT_URL || 'https://allenshores-client.vercel.app';
     const bookMoreLink = `${clientUrl}/beaches/${beachId}`;
     const editBookingLink = `${clientUrl}/beaches/${beachId}`;
@@ -790,7 +809,7 @@ router.post('/bookings/:id/email', async (req, res) => {
       'SELECT username, email FROM beach_owners WHERE beach_id = $1',
       [beachId]
     );
-    const owner = ownerRows[0];
+    const owner = ownerRows[0] || { username: 'Beach Owner', email: null };
 
     const visitDateFormatted = new Date(booking.visit_date).toLocaleDateString('en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
@@ -799,6 +818,7 @@ router.post('/bookings/:id/email', async (req, res) => {
     await sendEmail({
       to: booking.email,
       subject: `${subject} - ${booking.beach_name}`,
+      attachments,
       text: `Hi ${booking.full_name},\n\n${message}\n\nBooking Reference: ${booking.booking_ref}\nBeach: ${booking.beach_name}\nVisit Date: ${visitDateFormatted}\n\nBook More: ${bookMoreLink}\nEdit Booking: ${editBookingLink}\n\nBest regards,\n${owner.username}\n${booking.beach_name}\nAllenShores PH`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Badge, Button, Form, Alert } from 'react-bootstrap';
-import { FaStar, FaMapMarkerAlt, FaBookmark, FaRegBookmark, FaBalanceScale, FaCalendarCheck, FaHome, FaBed, FaSun, FaCheckCircle, FaTimesCircle, FaImages, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { FaStar, FaMapMarkerAlt, FaBookmark, FaRegBookmark, FaBalanceScale, FaCalendarCheck, FaHome, FaBed, FaSun, FaCheckCircle, FaTimesCircle, FaImages, FaChevronLeft, FaChevronRight, FaParking, FaWifi, FaUtensils, FaShower, FaFirstAid, FaLifeRing, FaUmbrellaBeach, FaCampground, FaSwimmer, FaWater } from 'react-icons/fa';
 import { beachesAPI, reviewsAPI, propertiesAPI } from '../../services/api';
 import { useBookmarks } from '../../context/BookmarkContext';
 import { useCompare } from '../../context/CompareContext';
@@ -371,6 +371,33 @@ const BeachDetail = () => {
                     {beach.description || 'A beautiful beach destination in Allen, Northern Samar. Perfect for relaxation and water activities.'}
                   </p>
                 </div>
+
+                {/* Amenities */}
+                {beach.amenities && beach.amenities.length > 0 && (
+                  <div style={{ borderTop: '1px solid var(--border)', paddingTop: '1.5rem', marginTop: '1rem' }}>
+                    <h5 className="fw-bold mb-3" style={{ color: 'var(--dark)' }}>
+                      <FaCheckCircle className="me-2" style={{ color: 'var(--primary)' }} />
+                      Amenities & Facilities
+                    </h5>
+                    <div className="d-flex flex-wrap gap-2">
+                      {beach.amenities.map((amenity) => {
+                        const icons = {
+                          'Restrooms': <FaHome />, 'Parking': <FaParking />, 'Food Stalls': <FaUtensils />,
+                          'Wi-Fi': <FaWifi />, 'Life Guards': <FaLifeRing />, 'First Aid': <FaFirstAid />,
+                          'Shower Area': <FaShower />, 'Changing Rooms': <FaHome />, 'Picnic Area': <FaCampground />,
+                          'Kayaking': <FaWater />, 'Snorkeling': <FaSwimmer />
+                        };
+                        return (
+                          <span key={amenity} className="d-inline-flex align-items-center gap-2 px-3 py-2"
+                            style={{ background: 'rgba(0,119,182,0.08)', borderRadius: '12px', fontSize: '0.9rem', fontWeight: 500, color: 'var(--primary)', border: '1px solid rgba(0,119,182,0.15)' }}>
+                            {icons[amenity] || <FaCheckCircle />}
+                            {amenity}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </Card.Body>
             </Card>
 

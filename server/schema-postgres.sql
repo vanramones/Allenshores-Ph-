@@ -33,8 +33,10 @@ CREATE TABLE IF NOT EXISTS beaches (
   room_price VARCHAR(50) DEFAULT '0',
   water_temp VARCHAR(20),
   weather_info VARCHAR(100),
+  amenities TEXT[] DEFAULT '{}',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE beaches ADD COLUMN IF NOT EXISTS amenities TEXT[] DEFAULT '{}';
 
 CREATE TABLE IF NOT EXISTS beach_images (
   id SERIAL PRIMARY KEY,

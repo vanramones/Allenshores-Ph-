@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AllenShores PH – DFD Level 1</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#fff; margin:12px; }
+  .ent  { fill:#fff; stroke:#000; stroke-width:2; }
+  .proc { fill:#fff; stroke:#000; stroke-width:1.8; }
+  .fl   { fill:none; stroke:#000; stroke-width:1.2; }
+  .ds   { fill:none; stroke:#000; stroke-width:1.8; }
+  text  { font-family:Arial,sans-serif; fill:#000; }
+</style>
+</head>
+<body>
+<!-- viewBox x: -120 → 1680  y: -50 → 870 -->
+<svg width="1800" height="920" viewBox="-120 -50 1800 920"
+     xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+  </marker>
+</defs>
+
+<!-- ══════════════════════════════════════════
+     EXTERNAL ENTITIES
+     ══════════════════════════════════════════ -->
+
+<!-- USER  L=20 R=140 T=295 B=395 -->
+<rect class="ent" x="20" y="295" width="120" height="100"/>
+<text x="80" y="353" text-anchor="middle" font-size="16" font-weight="bold">USER</text>
+
+<!-- ADMIN  L=1492 R=1632 T=68 B=165 -->
+<rect class="ent" x="1492" y="68" width="140" height="97"/>
+<text x="1562" y="124" text-anchor="middle" font-size="16" font-weight="bold">ADMIN</text>
+
+<!-- BEACH OWNER / STAFF  L=1478 R=1638 T=648 B=748 -->
+<rect class="ent" x="1478" y="648" width="160" height="100"/>
+<text x="1558" y="691" text-anchor="middle" font-size="12" font-weight="bold">BEACH OWNER</text>
+<text x="1558" y="708" text-anchor="middle" font-size="12" font-weight="bold">/ STAFF</text>
+
+
+<!-- ══════════════════════════════════════════
+     PROCESSES
+     ══════════════════════════════════════════ -->
+
+<!-- P1  L=502 R=698 T=38 B=128 -->
+<rect class="proc" x="502" y="38" width="196" height="90" rx="8"/>
+<text x="600" y="76"  text-anchor="middle" font-size="13"   font-weight="bold">1</text>
+<text x="600" y="96"  text-anchor="middle" font-size="10.5" font-weight="bold">MANAGE ACCOUNT</text>
+<text x="600" y="113" text-anchor="middle" font-size="10.5" font-weight="bold">ACCESS</text>
+
+<!-- P3  L=250 R=420 T=182 B=272 -->
+<rect class="proc" x="250" y="182" width="170" height="90" rx="8"/>
+<text x="335" y="220" text-anchor="middle" font-size="13"   font-weight="bold">3</text>
+<text x="335" y="239" text-anchor="middle" font-size="10.5" font-weight="bold">MANAGE</text>
+<text x="335" y="256" text-anchor="middle" font-size="10.5" font-weight="bold">FAVORITES</text>
+
+<!-- P4  L=170 R=348 T=420 B=510 -->
+<rect class="proc" x="170" y="420" width="178" height="90" rx="8"/>
+<text x="259" y="458" text-anchor="middle" font-size="13"   font-weight="bold">4</text>
+<text x="259" y="477" text-anchor="middle" font-size="10.5" font-weight="bold">SUBMIT RATINGS</text>
+<text x="259" y="494" text-anchor="middle" font-size="10.5" font-weight="bold">&amp; REVIEWS</text>
+
+<!-- P5  L=390 R=570 T=428 B=518 -->
+<rect class="proc" x="390" y="428" width="180" height="90" rx="8"/>
+<text x="480" y="466" text-anchor="middle" font-size="13"   font-weight="bold">5</text>
+<text x="480" y="485" text-anchor="middle" font-size="10.5" font-weight="bold">MANAGE RATINGS</text>
+<text x="480" y="502" text-anchor="middle" font-size="10.5" font-weight="bold">&amp; REVIEWS</text>
+
+<!-- P6  L=712 R=892 T=440 B=530 -->
+<rect class="proc" x="712" y="440" width="180" height="90" rx="8"/>
+<text x="802" y="478" text-anchor="middle" font-size="13"   font-weight="bold">6</text>
+<text x="802" y="497" text-anchor="middle" font-size="10.5" font-weight="bold">BOOKING</text>
+<text x="802" y="514" text-anchor="middle" font-size="10.5" font-weight="bold">MANAGEMENT</text>
+
+<!-- P7  L=1002 R=1197 T=600 B=690 -->
+<rect class="proc" x="1002" y="600" width="195" height="90" rx="8"/>
+<text x="1100" y="638" text-anchor="middle" font-size="13"   font-weight="bold">7</text>
+<text x="1100" y="657" text-anchor="middle" font-size="10.5" font-weight="bold">BEACH &amp; PROPERTY</text>
+<text x="1100" y="674" text-anchor="middle" font-size="10.5" font-weight="bold">MANAGEMENT</text>
+
+<!-- P8  L=880 R=1065 T=215 B=305 -->
+<rect class="proc" x="880" y="215" width="185" height="90" rx="8"/>
+<text x="973" y="253" text-anchor="middle" font-size="13"   font-weight="bold">8</text>
+<text x="973" y="272" text-anchor="middle" font-size="10.5" font-weight="bold">REPORTS &amp;</text>
+<text x="973" y="289" text-anchor="middle" font-size="10.5" font-weight="bold">DASHBOARD</text>
+
+<!-- P2  L=175 R=355 T=658 B=748 -->
+<rect class="proc" x="175" y="658" width="180" height="90" rx="8"/>
+<text x="265" y="696" text-anchor="middle" font-size="13"   font-weight="bold">2</text>
+<text x="265" y="715" text-anchor="middle" font-size="10.5" font-weight="bold">BEACH CONTENT</text>
+<text x="265" y="732" text-anchor="middle" font-size="10.5" font-weight="bold">ACCESS</text>
+
+
+<!-- ══════════════════════════════════════════
+     DATA STORES
+     ══════════════════════════════════════════ -->
+
+<!-- D1 USER DATA  L=764 R=954 T=52 B=96 div=806 -->
+<line class="ds" x1="764" y1="52"  x2="954" y2="52"/>
+<line class="ds" x1="764" y1="52"  x2="764" y2="96"/>
+<line class="ds" x1="764" y1="96"  x2="954" y2="96"/>
+<line class="ds" x1="806" y1="52"  x2="806" y2="96"/>
+<text x="785" y="79" text-anchor="middle" font-size="11"   font-weight="bold">D1</text>
+<text x="860" y="79" text-anchor="middle" font-size="11.5">USER DATA</text>
+
+<!-- D4 FAVORITE DATA  L=486 R=662 T=208 B=252 div=528 -->
+<line class="ds" x1="486" y1="208" x2="662" y2="208"/>
+<line class="ds" x1="486" y1="208" x2="486" y2="252"/>
+<line class="ds" x1="486" y1="252" x2="662" y2="252"/>
+<line class="ds" x1="528" y1="208" x2="528" y2="252"/>
+<text x="507" y="235" text-anchor="middle" font-size="11"   font-weight="bold">D4</text>
+<text x="574" y="235" text-anchor="middle" font-size="11.5">FAVORITE DATA</text>
+
+<!-- D5 REVIEWS DATA  L=96 R=280 T=540 B=584 div=138 -->
+<line class="ds" x1="96"  y1="540" x2="280" y2="540"/>
+<line class="ds" x1="96"  y1="540" x2="96"  y2="584"/>
+<line class="ds" x1="96"  y1="584" x2="280" y2="584"/>
+<line class="ds" x1="138" y1="540" x2="138" y2="584"/>
+<text x="117" y="567" text-anchor="middle" font-size="11"   font-weight="bold">D5</text>
+<text x="188" y="567" text-anchor="middle" font-size="11.5">REVIEWS DATA</text>
+
+<!-- D3 BOOKING DATA  L=712 R=892 T=548 B=592 div=754 -->
+<line class="ds" x1="712" y1="548" x2="892" y2="548"/>
+<line class="ds" x1="712" y1="548" x2="712" y2="592"/>
+<line class="ds" x1="712" y1="592" x2="892" y2="592"/>
+<line class="ds" x1="754" y1="548" x2="754" y2="592"/>
+<text x="733" y="575" text-anchor="middle" font-size="11"   font-weight="bold">D3</text>
+<text x="802" y="575" text-anchor="middle" font-size="11.5">BOOKING DATA</text>
+
+<!-- D2 BEACH DATA  L=434 R=624 T=686 B=730 div=476 -->
+<line class="ds" x1="434" y1="686" x2="624" y2="686"/>
+<line class="ds" x1="434" y1="686" x2="434" y2="730"/>
+<line class="ds" x1="434" y1="730" x2="624" y2="730"/>
+<line class="ds" x1="476" y1="686" x2="476" y2="730"/>
+<text x="455" y="713" text-anchor="middle" font-size="11"   font-weight="bold">D2</text>
+<text x="529" y="713" text-anchor="middle" font-size="11.5">BEACH DATA</text>
+
+<!-- D6 PROPERTY DATA  L=1012 R=1202 T=756 B=800 div=1054 -->
+<line class="ds" x1="1012" y1="756" x2="1202" y2="756"/>
+<line class="ds" x1="1012" y1="756" x2="1012" y2="800"/>
+<line class="ds" x1="1012" y1="800" x2="1202" y2="800"/>
+<line class="ds" x1="1054" y1="756" x2="1054" y2="800"/>
+<text x="1033" y="783" text-anchor="middle" font-size="11"   font-weight="bold">D6</text>
+<text x="1107" y="783" text-anchor="middle" font-size="11.5">PROPERTY DATA</text>
+
+
+<!-- ══════════════════════════════════════════
+     TOP-BORDER LOGIN FLOWS
+     ══════════════════════════════════════════ -->
+
+<!-- USER → P1 : LOGIN / REGISTER -->
+<path class="fl" d="M80,295 L80,-32 L563,-32 L563,38" marker-end="url(#arr)"/>
+<text x="322" y="-37" text-anchor="middle" font-size="9.5">LOGIN / REGISTER</text>
+
+<!-- ADMIN → P1 : ADMIN LOGIN / MANAGE ACCOUNTS -->
+<path class="fl" d="M1562,68 L1562,-17 L582,-17 L582,38" marker-end="url(#arr)"/>
+<text x="1072" y="-22" text-anchor="middle" font-size="9.5">ADMIN LOGIN / MANAGE ACCOUNTS</text>
+
+<!-- BEACH OWNER → P1 : OWNER/STAFF LOGIN / MANAGE STAFF ACCOUNTS -->
+<path class="fl" d="M1558,648 L1558,7 L600,7 L600,38" marker-end="url(#arr)"/>
+<text x="1079" y="2" text-anchor="middle" font-size="9.5">OWNER/STAFF LOGIN / MANAGE STAFF ACCOUNTS</text>
+
+
+<!-- ══════════════════════════════════════════
+     P1 ↔ D1  /  D1 → ADMIN
+     ══════════════════════════════════════════ -->
+
+<!-- P1 → D1 : STORE ACCOUNT -->
+<path class="fl" d="M698,72 L764,72" marker-end="url(#arr)"/>
+<text x="731" y="65" text-anchor="middle" font-size="9.5">STORE ACCOUNT</text>
+
+<!-- D1 → P1 : VERIFY CREDENTIALS -->
+<path class="fl" d="M764,84 L698,84" marker-end="url(#arr)"/>
+<text x="731" y="98" text-anchor="middle" font-size="9.5">VERIFY CREDENTIALS</text>
+
+<!-- D1 → ADMIN : USER INFORMATION -->
+<path class="fl" d="M954,74 L1492,74" marker-end="url(#arr)"/>
+<text x="1223" y="66" text-anchor="middle" font-size="9.5">USER INFORMATION</text>
+
+
+<!-- ══════════════════════════════════════════
+     P1 → P3  ACCESS AFTER LOGGING IN
+     ══════════════════════════════════════════ -->
+<path class="fl" d="M502,98 L422,98 L422,182" marker-end="url(#arr)"/>
+<text x="462" y="91"  text-anchor="middle" font-size="9">ACCESS AFTER</text>
+<text x="462" y="103" text-anchor="middle" font-size="9">LOGGING IN</text>
+
+
+<!-- ══════════════════════════════════════════
+     USER ↔ P3  (FAVORITES)
+     ══════════════════════════════════════════ -->
+
+<!-- USER → P3 : ADD/REMOVE FAVORITES -->
+<path class="fl" d="M140,310 L202,310 L202,215 L250,215" marker-end="url(#arr)"/>
+<text x="172" y="303" text-anchor="middle" font-size="9">ADD/REMOVE</text>
+<text x="172" y="315" text-anchor="middle" font-size="9">FAVORITES</text>
+
+<!-- P3 → USER : FAVORITE LIST -->
+<path class="fl" d="M250,244 L168,244 L168,338 L140,338" marker-end="url(#arr)"/>
+<text x="204" y="237" text-anchor="middle" font-size="9.5">FAVORITE LIST</text>
+
+
+<!-- ══════════════════════════════════════════
+     P3 ↔ D4
+     ══════════════════════════════════════════ -->
+
+<!-- P3 → D4 : STORE FAVORITE -->
+<path class="fl" d="M420,218 L486,218" marker-end="url(#arr)"/>
+<text x="453" y="211" text-anchor="middle" font-size="9.5">STORE FAVORITE</text>
+
+<!-- D4 → P3 : VIEW LIST OF FAVORITES -->
+<path class="fl" d="M486,240 L420,240" marker-end="url(#arr)"/>
+<text x="453" y="255" text-anchor="middle" font-size="9.5">VIEW LIST OF FAVORITES</text>
+
+
+<!-- ══════════════════════════════════════════
+     USER ↔ P4  (review submission)
+     ══════════════════════════════════════════ -->
+
+<!-- USER → P4 : RATING & REVIEW SUBMISSION  (straight down, 25 px gap) -->
+<path class="fl" d="M80,395 L80,420" marker-end="url(#arr)"/>
+<text x="15"  y="406" text-anchor="end" font-size="9">RATING &amp; REVIEW</text>
+<text x="15"  y="418" text-anchor="end" font-size="9">SUBMISSION</text>
+
+<!-- P4 → USER : REVIEW CONFIRMATION  (left corridor x=-46) -->
+<path class="fl" d="M170,482 L-46,482 L-46,340 L20,340" marker-end="url(#arr)"/>
+<text x="-50" y="478" text-anchor="end" font-size="9.5">REVIEW</text>
+<text x="-50" y="491" text-anchor="end" font-size="9.5">CONFIRMATION</text>
+
+
+<!-- ══════════════════════════════════════════
+     USER ↔ P2  (outer left corridor)
+     ══════════════════════════════════════════ -->
+
+<!-- USER → P2 : SEARCH / VIEW / COMPARE REQUEST  (corridor x=-86) -->
+<path class="fl" d="M20,364 L-86,364 L-86,703 L175,703" marker-end="url(#arr)"/>
+<text x="-91" y="699" text-anchor="end" font-size="9">SEARCH / VIEW /</text>
+<text x="-91" y="712" text-anchor="end" font-size="9">COMPARE REQUEST</text>
+
+<!-- P2 → USER : BEACH CONTENT / COMPARISON RESULTS  (corridor x=-63) -->
+<path class="fl" d="M175,720 L-63,720 L-63,352 L20,352" marker-end="url(#arr)"/>
+<text x="-68" y="716" text-anchor="end" font-size="9">BEACH CONTENT /</text>
+<text x="-68" y="729" text-anchor="end" font-size="9">COMPARISON RESULTS</text>
+
+
+<!-- ══════════════════════════════════════════
+     USER → P6  BOOKING REQUEST
+     exits USER right, right past P4, down then left into P6
+     ══════════════════════════════════════════ -->
+<path class="fl" d="M140,318 L362,318 L362,588 L670,588 L670,482 L712,482"
+      marker-end="url(#arr)"/>
+<text x="518" y="581" text-anchor="middle" font-size="9.5">BOOKING REQUEST / CANCELLATION</text>
+
+
+<!-- ══════════════════════════════════════════
+     P6 → USER  BOOKING CONFIRMATION  (over the top at y=26)
+     ══════════════════════════════════════════ -->
+<path class="fl" d="M712,462 L656,462 L656,26 L80,26 L80,295" marker-end="url(#arr)"/>
+<text x="370" y="19" text-anchor="middle" font-size="9.5">BOOKING CONFIRMATION / STATUS</text>
+
+
+<!-- ══════════════════════════════════════════
+     P4 ↔ P5
+     ══════════════════════════════════════════ -->
+
+<!-- P4 → P5 : USER REVIEWS -->
+<path class="fl" d="M348,468 L390,468" marker-end="url(#arr)"/>
+<text x="369" y="461" text-anchor="middle" font-size="9">USER REVIEWS</text>
+
+<!-- P5 → P4 : AFFECTS USER INTERFACE -->
+<path class="fl" d="M390,452 L348,452" marker-end="url(#arr)"/>
+<text x="369" y="445" text-anchor="middle" font-size="9">AFFECTS USER INTERFACE</text>
+
+
+<!-- ══════════════════════════════════════════
+     P4 → D5  /  D5 ↔ P5
+     ══════════════════════════════════════════ -->
+
+<!-- P4 → D5 : STORE RATINGS & REVIEWS  (straight down) -->
+<path class="fl" d="M216,510 L216,540" marker-end="url(#arr)"/>
+<text x="224" y="527" font-size="9">STORE RATINGS &amp; REVIEWS</text>
+
+<!-- D5 → P5 : REVIEW DATA  (routes left-around P4, then right above P4 top) -->
+<path class="fl" d="M96,562 L62,562 L62,410 L390,410 L390,428"
+      marker-end="url(#arr)"/>
+<text x="228" y="403" text-anchor="middle" font-size="9.5">REVIEW DATA</text>
+
+<!-- P5 → D5 : EDIT/DELETE REVIEWS  (exits P5 left, routes around P4 bottom) -->
+<path class="fl" d="M390,510 L320,510 L320,562 L280,562" marker-end="url(#arr)"/>
+<text x="355" y="504" text-anchor="middle" font-size="9">EDIT/DELETE</text>
+<text x="355" y="516" text-anchor="middle" font-size="9">REVIEWS</text>
+
+
+<!-- ══════════════════════════════════════════
+     P6 ↔ D3
+     ══════════════════════════════════════════ -->
+
+<!-- P6 → D3 : STORE BOOKING -->
+<path class="fl" d="M757,530 L757,548" marker-end="url(#arr)"/>
+<text x="697" y="542" text-anchor="end" font-size="9.5">STORE BOOKING</text>
+
+<!-- D3 → P6 : BOOKING RECORDS -->
+<path class="fl" d="M842,548 L842,530" marker-end="url(#arr)"/>
+<text x="850" y="542" font-size="9.5">BOOKING RECORDS</text>
+
+
+<!-- ══════════════════════════════════════════
+     D2 → P2  /  P7 ↔ D2  /  P7 ↔ D6
+     ══════════════════════════════════════════ -->
+
+<!-- D2 → P2 : BEACH DATA RETRIEVAL -->
+<path class="fl" d="M434,706 L355,706" marker-end="url(#arr)"/>
+<text x="395" y="699" text-anchor="middle" font-size="9.5">BEACH DATA RETRIEVAL</text>
+
+<!-- P7 → D2 : BEACH RECORDS -->
+<path class="fl" d="M1002,668 L624,668" marker-end="url(#arr)"/>
+<text x="814" y="661" text-anchor="middle" font-size="9.5">BEACH RECORDS</text>
+
+<!-- D2 → P7 : EXISTING BEACH DATA -->
+<path class="fl" d="M624,690 L1002,690" marker-end="url(#arr)"/>
+<text x="814" y="705" text-anchor="middle" font-size="9.5">EXISTING BEACH DATA</text>
+
+<!-- P7 → D6 : PROPERTY RECORDS -->
+<path class="fl" d="M1054,690 L1054,756" marker-end="url(#arr)"/>
+<text x="902" y="726" text-anchor="end" font-size="9.5">PROPERTY RECORDS</text>
+
+<!-- D6 → P7 : EXISTING PROP. DATA -->
+<path class="fl" d="M1142,756 L1142,690" marker-end="url(#arr)"/>
+<text x="1150" y="726" font-size="9.5">EXISTING PROP. DATA</text>
+
+
+<!-- ══════════════════════════════════════════
+     D3 & D5 → P8  (data for reports)
+     D3: exits right side of D3, routes right of P6, enters P8 right
+     D5: routes right through clear lane, enters P8 left
+     ══════════════════════════════════════════ -->
+
+<!-- D3 → P8 : BOOKING DATA (for reports) -->
+<path class="fl" d="M892,562 L1070,562 L1070,280 L1065,280" marker-end="url(#arr)"/>
+<text x="984" y="555" text-anchor="middle" font-size="9.5">BOOKING DATA</text>
+
+<!-- D5 → P8 : REVIEWS DATA (for reports) -->
+<path class="fl" d="M280,562 L667,562 L667,295 L880,295" marker-end="url(#arr)"/>
+<text x="474" y="555" text-anchor="middle" font-size="9.5">REVIEWS DATA</text>
+
+
+<!-- ══════════════════════════════════════════
+     ADMIN FLOWS
+     ══════════════════════════════════════════ -->
+
+<!-- ADMIN → P8 : VIEW SYSTEM DATA / REQUEST REPORTS  (y=106, below D1) -->
+<path class="fl" d="M1492,106 L1082,106 L1082,305 L1065,305" marker-end="url(#arr)"/>
+<text x="1288" y="99" text-anchor="middle" font-size="9.5">VIEW SYSTEM DATA / REQUEST REPORTS</text>
+
+<!-- P8 → ADMIN : REPORTS / DASHBOARD STATS -->
+<path class="fl" d="M1065,250 L1075,250 L1075,142 L1492,142" marker-end="url(#arr)"/>
+<text x="1284" y="135" text-anchor="middle" font-size="9.5">REPORTS / DASHBOARD STATS</text>
+
+<!-- ADMIN → P6 : MANAGE BOOKINGS  (y=99, just below D1 bottom 96) -->
+<path class="fl" d="M1492,99 L858,99 L858,482 L892,482" marker-end="url(#arr)"/>
+<text x="1175" y="92" text-anchor="middle" font-size="9.5">MANAGE BOOKINGS</text>
+
+<!-- ADMIN → P5 : MANAGE & RETRIEVE RATINGS & REVIEWS  (down right side, y=536) -->
+<path class="fl" d="M1562,165 L1562,536 L570,536 L570,518" marker-end="url(#arr)"/>
+<text x="1066" y="529" text-anchor="middle" font-size="9.5">MANAGE &amp; RETRIEVE RATINGS &amp; REVIEWS</text>
+
+<!-- ADMIN → P7 : ADD/UPDATE/DELETE BEACHES  (corridor x=1462 left of BEACH OWNER) -->
+<path class="fl" d="M1492,156 L1464,156 L1464,648 L1197,648" marker-end="url(#arr)"/>
+<text x="1330" y="641" text-anchor="middle" font-size="9.5">ADD/UPDATE/DELETE BEACHES</text>
+
+
+<!-- ══════════════════════════════════════════
+     BEACH OWNER / STAFF FLOWS
+     ══════════════════════════════════════════ -->
+
+<!-- BEACH OWNER → P7 : UPDATE BEACH PROFILE / MANAGE PROPERTIES  (y=660) -->
+<path class="fl" d="M1478,660 L1197,660" marker-end="url(#arr)"/>
+<text x="1337" y="653" text-anchor="middle" font-size="9">UPDATE BEACH PROFILE /</text>
+<text x="1337" y="665" text-anchor="middle" font-size="9">MANAGE PROPERTIES</text>
+
+<!-- P7 → BEACH OWNER : BEACH & PROPERTY DATA  (y=675) -->
+<path class="fl" d="M1197,675 L1478,675" marker-end="url(#arr)"/>
+<text x="1337" y="688" text-anchor="middle" font-size="9.5">BEACH &amp; PROPERTY DATA</text>
+
+<!-- BEACH OWNER → P6 : UPDATE STATUS / DELETE / SEND EMAIL  (y=597) -->
+<path class="fl" d="M1558,648 L1558,597 L892,597 L892,530" marker-end="url(#arr)"/>
+<text x="1225" y="590" text-anchor="middle" font-size="9.5">UPDATE STATUS / DELETE / SEND EMAIL</text>
+
+<!-- BEACH OWNER → P5 : VIEW / DELETE REVIEWS  (bottom corridor y=812) -->
+<path class="fl" d="M1558,748 L1558,812 L570,812 L570,518" marker-end="url(#arr)"/>
+<text x="1064" y="805" text-anchor="middle" font-size="9.5">VIEW / DELETE REVIEWS</text>
+
+<!-- BEACH OWNER → P8 : VIEW REPORTS  (right corridor x=1452, y=260) -->
+<path class="fl" d="M1478,695 L1452,695 L1452,260 L1065,260" marker-end="url(#arr)"/>
+<text x="1258" y="253" text-anchor="middle" font-size="9.5">VIEW REPORTS</text>
+
+
+<!-- ══════════════════════════════════════════
+     CAPTION
+     ══════════════════════════════════════════ -->
+<text x="730" y="858" text-anchor="middle" font-size="13" font-style="italic">
+  Figure 3. Data Flow Diagram (Level 1) of AllenShores PH: Web-Based Beach Comparison &amp; Booking System
+</text>
+
+</svg>
+</body>
+</html>

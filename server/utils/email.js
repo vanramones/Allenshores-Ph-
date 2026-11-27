@@ -1,19 +1,12 @@
 const nodemailer = require('nodemailer');
-const fs = require('fs');
-const path = require('path');
 
-const getLogoDataUri = () => {
-  try {
-    const logoPath = path.join(__dirname, '../../client/public/favicon.svg');
-    const svg = fs.readFileSync(logoPath);
-    return `data:image/svg+xml;base64,${svg.toString('base64')}`;
-  } catch (err) {
-    console.error('Failed to load logo:', err.message);
-    return null;
-  }
+// Logo served from Cloudinary as PNG — email clients (Gmail) block data: URIs and SVGs.
+const getLogoUrl = () => {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME || 'eqqlpllu';
+  return `https://res.cloudinary.com/${cloud}/image/upload/w_160/allenshores-logo.png`;
 };
 
-const sendEmail = async ({ to, subject, text, html }) => {
+const sendEmail = async ({ to, subject, text, html, attachments }) => {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
     throw new Error('Email credentials not configured');
   }
@@ -34,10 +27,11 @@ const sendEmail = async ({ to, subject, text, html }) => {
     to,
     subject,
     text,
-    html
+    html,
+    attachments
   });
 
   return info;
 };
 
-module.exports = { sendEmail, getLogoDataUri };
+module.exports = { sendEmail, getLogoUrl };

@@ -68,6 +68,32 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'AllenShores API is running' });
 });
 
+// DB diagnostic — returns the real connection error instead of a generic 500
+app.get('/api/health/db', async (req, res) => {
+  try {
+    const db = require('./config/db');
+    const { rows } = await db.query('SELECT COUNT(*)::int AS beaches FROM beaches');
+    res.json({
+      status: 'OK',
+      db: 'connected',
+      host: process.env.DB_HOST,
+      name: process.env.DB_NAME,
+      ssl: process.env.DB_SSL,
+      beaches: rows[0].beaches
+    });
+  } catch (err) {
+    res.status(500).json({
+      status: 'ERROR',
+      db: 'unreachable',
+      host: process.env.DB_HOST,
+      name: process.env.DB_NAME,
+      ssl: process.env.DB_SSL,
+      error: err.message,
+      code: err.code
+    });
+  }
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);

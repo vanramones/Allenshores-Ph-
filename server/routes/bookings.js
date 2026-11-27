@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const authMiddleware = require('../middleware/auth');
-const { sendEmail, getLogoDataUri } = require('../utils/email');
+const { sendEmail, getLogoUrl } = require('../utils/email');
 
 // Generate booking reference
 const generateBookingRef = () => {
@@ -206,7 +206,7 @@ router.post('/', async (req, res) => {
     );
 
     const newBooking = newBookingRows[0];
-    const logo = getLogoDataUri();
+    const logo = getLogoUrl();
 
     // Send email notification to the beach owner (if the beach has an owner account)
     try {
@@ -280,7 +280,7 @@ router.put('/:id/status', authMiddleware, async (req, res) => {
     );
 
     const booking = updatedBookingRows[0];
-    const logo = getLogoDataUri();
+    const logo = getLogoUrl();
 
     // Send email notification for confirmed/cancelled bookings
     try {
@@ -365,7 +365,7 @@ router.post('/:id/email', authMiddleware, async (req, res) => {
     }
 
     const booking = rows[0];
-    const logo = getLogoDataUri();
+    const logo = getLogoUrl();
 
     await sendEmail({
       to: booking.email,

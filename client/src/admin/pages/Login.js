@@ -114,8 +114,8 @@ const Login = () => {
               <FaCog className="stat-icon" />
               <span>{loginMode === 'admin' ? 'Full Management Control' : 'Review Monitoring'}</span>
             </div>
-          </div>
-          <div className="admin-login-features">
+            </div>
+            <div className="admin-login-features">
             <div className="admin-login-feature">
               <span className="feature-dot"></span>
               <span>{loginMode === 'admin' ? 'Manage all beach listings & details' : 'View and manage your beach bookings'}</span>

@@ -92,7 +92,7 @@ const notOwnerBeach = (req, res, next) => {
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const { search, rating, price_level, sort } = req.query;
+    const { search, rating, price_level, type, amenity, sort } = req.query;
 
     const limit = req.query.limit ? parseInt(req.query.limit) : null;
     let sql = `
@@ -101,7 +101,7 @@ router.get('/', async (req, res) => {
         b.image, b.description, b.created_at,
         b.cottage_available, b.cottage_count, b.cottage_price,
         b.room_available, b.room_count, b.room_price,
-        b.water_temp, b.weather_info,
+        b.water_temp, b.weather_info, b.amenities,
         COUNT(DISTINCT bi.id) as image_count,
         ROUND(AVG(r.rating), 1) as rating,
         COUNT(r.id) as reviews_count
@@ -122,6 +122,18 @@ router.get('/', async (req, res) => {
     if (price_level) {
       sql += ` AND b.price_level = $${paramIdx}`;
       params.push(price_level);
+      paramIdx++;
+    }
+
+    if (type) {
+      sql += ` AND b.type = $${paramIdx}`;
+      params.push(type);
+      paramIdx++;
+    }
+
+    if (amenity) {
+      sql += ` AND $${paramIdx} = ANY(b.amenities)`;
+      params.push(amenity);
       paramIdx++;
     }
 
@@ -218,7 +230,7 @@ router.get('/:id', async (req, res) => {
         b.image, b.description, b.created_at,
         b.cottage_available, b.cottage_count, b.cottage_price,
         b.room_available, b.room_count, b.room_price,
-        b.water_temp, b.weather_info,
+        b.water_temp, b.weather_info, b.amenities,
         ROUND(AVG(r.rating), 1) as rating,
         COUNT(r.id) as reviews_count
       FROM beaches b
@@ -259,11 +271,17 @@ router.post('/', authMiddleware, superAdminOnly, uploadFields, async (req, res) 
       name, location, region, price, price_level, type, description,
       cottage_available, cottage_count, cottage_price,
       room_available, room_count, room_price,
-      water_temp, weather_info
+      water_temp, weather_info, amenities
     } = req.body;
 
     if (!name || !location) {
       return res.status(400).json({ message: 'Beach name and location are required' });
+    }
+
+    // Parse amenities (sent as JSON string from FormData)
+    let amenitiesArr = [];
+    if (amenities) {
+      try { amenitiesArr = JSON.parse(amenities); } catch { amenitiesArr = []; }
     }
 
     // Insert beach
@@ -272,15 +290,15 @@ router.post('/', authMiddleware, superAdminOnly, uploadFields, async (req, res) 
         name, location, region, price, price_level, type, description,
         cottage_available, cottage_count, cottage_price,
         room_available, room_count, room_price,
-        water_temp, weather_info
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+        water_temp, weather_info, amenities
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
       RETURNING id
     `, [
       name, location, region || null,
       price ? parseFloat(price) : 0, normalizePriceLevel(price_level), normalizeType(type), description || '',
       toBool(cottage_available), cottage_count ? parseInt(cottage_count) : 0, cottage_price ? parseFloat(cottage_price) : 0,
       toBool(room_available), room_count ? parseInt(room_count) : 0, room_price ? parseFloat(room_price) : 0,
-      water_temp || '', weather_info || ''
+      water_temp || '', weather_info || '', amenitiesArr
     ]);
 
     const beachId = beachRows[0].id;
@@ -322,13 +340,19 @@ router.put('/:id', authMiddleware, superAdminOnly, notOwnerBeach, uploadFields, 
       name, location, region, price, price_level, type, description,
       cottage_available, cottage_count, cottage_price,
       room_available, room_count, room_price,
-      water_temp, weather_info
+      water_temp, weather_info, amenities
     } = req.body;
 
     // Check beach exists
     const { rows: existing } = await db.query('SELECT * FROM beaches WHERE id = $1', [beachId]);
     if (existing.length === 0) {
       return res.status(404).json({ message: 'Beach not found' });
+    }
+
+    // Parse amenities
+    let amenitiesArr = [];
+    if (amenities) {
+      try { amenitiesArr = JSON.parse(amenities); } catch { amenitiesArr = []; }
     }
 
     // Update beach
@@ -338,14 +362,14 @@ router.put('/:id', authMiddleware, superAdminOnly, notOwnerBeach, uploadFields, 
         type = $6, description = $7,
         cottage_available = $8, cottage_count = $9, cottage_price = $10,
         room_available = $11, room_count = $12, room_price = $13,
-        water_temp = $14, weather_info = $15
-      WHERE id = $16
+        water_temp = $14, weather_info = $15, amenities = $16
+      WHERE id = $17
     `, [
       name, location, region || null,
       price ? parseFloat(price) : 0, normalizePriceLevel(price_level), normalizeType(type), description || '',
       toBool(cottage_available), cottage_count ? parseInt(cottage_count) : 0, cottage_price ? parseFloat(cottage_price) : 0,
       toBool(room_available), room_count ? parseInt(room_count) : 0, room_price ? parseFloat(room_price) : 0,
-      water_temp || '', weather_info || '',
+      water_temp || '', weather_info || '', amenitiesArr,
       beachId
     ]);
 

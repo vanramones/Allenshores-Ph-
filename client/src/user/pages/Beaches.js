@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Container, Row, Col, Form, InputGroup, Button, Alert } from 'react-bootstrap';
-import { FaSearch, FaFilter, FaStar, FaBalanceScale } from 'react-icons/fa';
+import { FaSearch, FaFilter, FaStar, FaBalanceScale, FaUmbrellaBeach } from 'react-icons/fa';
 import { beachesAPI } from '../../services/api';
 import BeachCard from '../../components/beaches/BeachCard';
 import Loading from '../../components/common/Loading';
@@ -17,6 +17,8 @@ const Beaches = () => {
     search: searchParams.get('search') || '',
     rating: searchParams.get('rating') || '',
     price_level: searchParams.get('price_level') || '',
+    type: searchParams.get('type') || '',
+    amenity: searchParams.get('amenity') || '',
     sort: searchParams.get('sort') || ''
   });
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
@@ -58,7 +60,7 @@ const Beaches = () => {
   };
 
   const clearFilters = () => {
-    setFilters({ search: '', rating: '', price_level: '', sort: '' });
+    setFilters({ search: '', rating: '', price_level: '', type: '', amenity: '', sort: '' });
     setSearchParams({});
   };
 
@@ -161,6 +163,48 @@ const Beaches = () => {
                 </Form.Select>
               </Col>
               
+              <Col md={2}>
+                <Form.Label className="fw-semibold" style={{ fontSize: '0.9rem', color: 'var(--dark)' }}>
+                  Beach Type
+                </Form.Label>
+                <Form.Select
+                  value={filters.type}
+                  onChange={(e) => handleFilterChange('type', e.target.value)}
+                  style={{ borderRadius: '12px', padding: '0.65rem 1rem' }}
+                >
+                  <option value="">All Types</option>
+                  <option value="Beach">Beach</option>
+                  <option value="White Sand">White Sand</option>
+                  <option value="Resort">Resort</option>
+                  <option value="Cove">Cove</option>
+                  <option value="Rocky">Rocky</option>
+                </Form.Select>
+              </Col>
+
+              <Col md={2}>
+                <Form.Label className="fw-semibold" style={{ fontSize: '0.9rem', color: 'var(--dark)' }}>
+                  Amenity
+                </Form.Label>
+                <Form.Select
+                  value={filters.amenity}
+                  onChange={(e) => handleFilterChange('amenity', e.target.value)}
+                  style={{ borderRadius: '12px', padding: '0.65rem 1rem' }}
+                >
+                  <option value="">Any Amenity</option>
+                  <option value="Restrooms">Restrooms</option>
+                  <option value="Parking">Parking</option>
+                  <option value="Food Stalls">Food Stalls</option>
+                  <option value="Wi-Fi">Wi-Fi</option>
+                  <option value="Life Guards">Life Guards</option>
+                  <option value="First Aid">First Aid</option>
+                  <option value="Shower Area">Shower Area</option>
+                  <option value="Changing Rooms">Changing Rooms</option>
+                  <option value="Picnic Area">Picnic Area</option>
+                  <option value="Kayaking">Kayaking</option>
+                  <option value="Snorkeling">Snorkeling</option>
+                </Form.Select>
+              </Col>
+
               <Col md={2}>
                 <Form.Label className="fw-semibold" style={{ fontSize: '0.9rem', color: 'var(--dark)' }}>
                   Sort By

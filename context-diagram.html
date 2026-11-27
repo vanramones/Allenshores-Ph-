@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AllenShores PH - Context Diagram (Level 0 DFD)</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff; margin: 24px; }
+  svg text { font-family: Arial, sans-serif; }
+  .entity { fill: #fff; stroke: #000; stroke-width: 2; }
+  .process { fill: #fff; stroke: #000; stroke-width: 2; }
+  .flow { fill: none; stroke: #000; stroke-width: 1.4; }
+  .lbl { font-size: 13px; fill: #000; }
+  .entity-name { font-size: 16px; font-weight: normal; }
+</style>
+</head>
+<body>
+<svg width="1200" height="620" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+
+  <!-- ============ ENTITIES & PROCESS ============ -->
+  <rect class="entity" x="60" y="250" width="120" height="150"/>
+  <text class="entity-name" x="120" y="330" text-anchor="middle">User</text>
+
+  <rect class="process" x="430" y="200" width="250" height="230" rx="18"/>
+  <text x="555" y="255" text-anchor="middle" font-size="24" font-weight="bold">0</text>
+  <text x="555" y="298" text-anchor="middle" font-size="15" font-weight="bold">AllenShores PH:</text>
+  <text x="555" y="326" text-anchor="middle" font-size="14" font-weight="bold">WEB-BASED BEACH</text>
+  <text x="555" y="348" text-anchor="middle" font-size="14" font-weight="bold">COMPARISON &amp; BOOKING</text>
+  <text x="555" y="370" text-anchor="middle" font-size="14" font-weight="bold">SYSTEM</text>
+
+  <rect class="entity" x="1010" y="240" width="120" height="70"/>
+  <text class="entity-name" x="1070" y="280" text-anchor="middle">Admin</text>
+
+  <rect class="entity" x="1000" y="500" width="140" height="70"/>
+  <text class="entity-name" x="1070" y="530" text-anchor="middle">Beach Owner</text>
+  <text class="entity-name" x="1070" y="550" text-anchor="middle">/ Staff</text>
+
+  <!-- ============ USER -> SYSTEM ============ -->
+  <path class="flow" d="M180,270 L430,270" marker-end="url(#arr)"/>
+  <text class="lbl" x="305" y="263" text-anchor="middle">Beach Search &amp; Compare</text>
+
+  <path class="flow" d="M180,300 L430,300" marker-end="url(#arr)"/>
+  <text class="lbl" x="305" y="293" text-anchor="middle">Booking Request</text>
+
+  <path class="flow" d="M180,330 L430,330" marker-end="url(#arr)"/>
+  <text class="lbl" x="305" y="323" text-anchor="middle">Bookmark / Favorite</text>
+
+  <path class="flow" d="M180,360 L430,360" marker-end="url(#arr)"/>
+  <text class="lbl" x="305" y="353" text-anchor="middle">Review &amp; Rating</text>
+
+  <!-- ============ SYSTEM -> USER (return via bottom) ============ -->
+  <path class="flow" d="M460,430 L460,470 L155,470 L155,400" marker-end="url(#arr)"/>
+  <text class="lbl" x="307" y="463" text-anchor="middle">Beach Content Display</text>
+
+  <path class="flow" d="M505,430 L505,495 L130,495 L130,400" marker-end="url(#arr)"/>
+  <text class="lbl" x="317" y="488" text-anchor="middle">Booking Confirmation</text>
+
+  <path class="flow" d="M550,430 L550,520 L105,520 L105,400" marker-end="url(#arr)"/>
+  <text class="lbl" x="327" y="513" text-anchor="middle">Bookmark List</text>
+
+  <path class="flow" d="M595,430 L595,545 L80,545 L80,400" marker-end="url(#arr)"/>
+  <text class="lbl" x="337" y="538" text-anchor="middle">Review Confirmation</text>
+
+  <!-- ============ ADMIN -> SYSTEM (wrap over top) ============ -->
+  <path class="flow" d="M1030,240 L1030,172 L650,172 L650,200" marker-end="url(#arr)"/>
+  <text class="lbl" x="840" y="166" text-anchor="middle">Login</text>
+
+  <path class="flow" d="M1055,240 L1055,156 L620,156 L620,200" marker-end="url(#arr)"/>
+  <text class="lbl" x="837" y="150" text-anchor="middle">Beach Management</text>
+
+  <path class="flow" d="M1080,240 L1080,140 L590,140 L590,200" marker-end="url(#arr)"/>
+  <text class="lbl" x="835" y="134" text-anchor="middle">Account Management</text>
+
+  <path class="flow" d="M1105,240 L1105,124 L560,124 L560,200" marker-end="url(#arr)"/>
+  <text class="lbl" x="832" y="118" text-anchor="middle">View System Data</text>
+
+  <!-- ============ SYSTEM -> ADMIN ============ -->
+  <path class="flow" d="M680,330 L1040,330 L1040,310" marker-end="url(#arr)"/>
+  <text class="lbl" x="860" y="323" text-anchor="middle">Beach / Booking Data</text>
+
+  <path class="flow" d="M680,360 L1065,360 L1065,310" marker-end="url(#arr)"/>
+  <text class="lbl" x="872" y="353" text-anchor="middle">Review Data</text>
+
+  <path class="flow" d="M680,390 L1090,390 L1090,310" marker-end="url(#arr)"/>
+  <text class="lbl" x="885" y="383" text-anchor="middle">Reports</text>
+
+  <!-- ============ OWNER -> SYSTEM (enter bottom edge) ============ -->
+  <path class="flow" d="M1000,508 L675,508 L675,430" marker-end="url(#arr)"/>
+  <text class="lbl" x="837" y="501" text-anchor="middle">Owner / Staff Login</text>
+
+  <path class="flow" d="M1000,528 L655,528 L655,430" marker-end="url(#arr)"/>
+  <text class="lbl" x="827" y="521" text-anchor="middle">Beach &amp; Property Updates</text>
+
+  <path class="flow" d="M1000,548 L635,548 L635,430" marker-end="url(#arr)"/>
+  <text class="lbl" x="817" y="541" text-anchor="middle">Booking Status Update</text>
+
+  <path class="flow" d="M1000,566 L615,566 L615,430" marker-end="url(#arr)"/>
+  <text class="lbl" x="807" y="560" text-anchor="middle">Staff Account Mgmt</text>
+
+  <!-- ============ SYSTEM -> OWNER ============ -->
+  <path class="flow" d="M680,395 L1020,395 L1020,500" marker-end="url(#arr)"/>
+  <text class="lbl" x="850" y="388" text-anchor="middle">Dashboard &amp; Booking Data</text>
+
+  <path class="flow" d="M680,415 L1110,415 L1110,500" marker-end="url(#arr)"/>
+  <text class="lbl" x="895" y="408" text-anchor="middle">Review &amp; Report Data</text>
+
+  <!-- caption -->
+  <text x="600" y="610" text-anchor="middle" font-size="14" font-style="italic">
+    Figure 1. Context Diagram of AllenShores PH: Web-Based Beach Comparison &amp; Booking System
+  </text>
+</svg>
+</body>
+</html>

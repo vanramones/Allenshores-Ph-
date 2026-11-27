@@ -16,6 +16,11 @@ const OwnerBeachEdit = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [beach, setBeach] = useState(null);
+  const AMENITY_OPTIONS = [
+    'Restrooms', 'Parking', 'Food Stalls', 'Wi-Fi', 'Life Guards',
+    'First Aid', 'Shower Area', 'Changing Rooms', 'Picnic Area', 'Kayaking', 'Snorkeling'
+  ];
+
   const [formData, setFormData] = useState({
     name: '',
     location: '',
@@ -31,7 +36,8 @@ const OwnerBeachEdit = () => {
     room_count: 0,
     room_price: '0',
     water_temp: '',
-    weather_info: ''
+    weather_info: '',
+    amenities: []
   });
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -63,7 +69,8 @@ const OwnerBeachEdit = () => {
         room_count: fullBeach.room_count || 0,
         room_price: fullBeach.room_price || '0',
         water_temp: fullBeach.water_temp || '',
-        weather_info: fullBeach.weather_info || ''
+        weather_info: fullBeach.weather_info || '',
+        amenities: fullBeach.amenities || []
       });
       setExistingImages(fullBeach.images || []);
       setDeletedImages([]);
@@ -119,7 +126,11 @@ const OwnerBeachEdit = () => {
     try {
       const data = new FormData();
       Object.entries(formData).forEach(([key, value]) => {
-        data.append(key, value);
+        if (key === 'amenities') {
+          data.append(key, JSON.stringify(value));
+        } else {
+          data.append(key, value);
+        }
       });
 
       imageFiles.forEach(file => {
@@ -409,6 +420,39 @@ const OwnerBeachEdit = () => {
                   />
                 </Form.Group>
               </Col>
+            </Row>
+          </Card.Body>
+        </Card>
+
+        {/* Amenities Card */}
+        <Card className="mb-4 border-0 shadow-sm">
+          <Card.Header className="bg-white py-3">
+            <h5 className="mb-0 fw-bold">
+              <FaCheckCircle className="me-2 text-primary" />
+              Amenities &amp; Facilities
+            </h5>
+          </Card.Header>
+          <Card.Body>
+            <p className="text-muted small mb-3">Select all amenities available at your beach so visitors can find and compare you better.</p>
+            <Row className="g-2">
+              {AMENITY_OPTIONS.map(amenity => (
+                <Col xs={6} md={4} key={amenity}>
+                  <Form.Check
+                    type="checkbox"
+                    id={`amenity-${amenity}`}
+                    label={amenity}
+                    checked={formData.amenities.includes(amenity)}
+                    onChange={(e) => {
+                      setFormData(prev => ({
+                        ...prev,
+                        amenities: e.target.checked
+                          ? [...prev.amenities, amenity]
+                          : prev.amenities.filter(a => a !== amenity)
+                      }));
+                    }}
+                  />
+                </Col>
+              ))}
             </Row>
           </Card.Body>
         </Card>
