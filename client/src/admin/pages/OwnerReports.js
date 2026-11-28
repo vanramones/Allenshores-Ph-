@@ -282,11 +282,11 @@ const OwnerReports = () => {
         columnStyles: {
           0: { cellWidth: 28, fontStyle: 'bold', textColor: teal },
           1: { cellWidth: 30 },
-          2: { cellWidth: 42 },
+          2: { cellWidth: 40 },
           3: { cellWidth: 24 },
           4: { cellWidth: 22 },
-          5: { cellWidth: 22 },
-          6: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+          5: { cellWidth: 26 },   // Visit Date — wide enough for "Dec 25, 2026"
+          6: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },  // Pax
           7: { cellWidth: 20 },
           8: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
           9: { cellWidth: 29, halign: 'right', fontStyle: 'bold' },
