@@ -43,6 +43,8 @@ const AdminBeaches = () => {
   const [editForm, setEditForm] = useState({ ...emptyForm });
   const [addForm, setAddForm] = useState({ ...emptyForm });
   const [addImages, setAddImages] = useState([]);
+  const [editCustomAmenity, setEditCustomAmenity] = useState('');
+  const [addCustomAmenity, setAddCustomAmenity] = useState('');
 
   useEffect(() => {
     fetchBeaches();
@@ -639,6 +641,43 @@ const AdminBeaches = () => {
                     </Col>
                   ))}
                 </Row>
+                <hr className="my-3" />
+                <p className="text-muted small mb-2">Add a custom amenity:</p>
+                <div className="d-flex gap-2 mb-2">
+                  <Form.Control
+                    type="text"
+                    placeholder="e.g. BBQ Area, Swimming Pool..."
+                    value={editCustomAmenity}
+                    onChange={e => setEditCustomAmenity(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const val = editCustomAmenity.trim();
+                        if (val && !(editForm.amenities || []).includes(val))
+                          setEditForm(prev => ({ ...prev, amenities: [...(prev.amenities || []), val] }));
+                        setEditCustomAmenity('');
+                      }
+                    }}
+                    style={{ maxWidth: '300px' }}
+                  />
+                  <Button variant="outline-primary" size="sm" onClick={() => {
+                    const val = editCustomAmenity.trim();
+                    if (val && !(editForm.amenities || []).includes(val))
+                      setEditForm(prev => ({ ...prev, amenities: [...(prev.amenities || []), val] }));
+                    setEditCustomAmenity('');
+                  }}>+ Add</Button>
+                </div>
+                {(editForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).length > 0 && (
+                  <div className="d-flex flex-wrap gap-2">
+                    {(editForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).map(custom => (
+                      <span key={custom} className="badge bg-info d-inline-flex align-items-center gap-1 px-2 py-2" style={{ fontSize: '0.8rem' }}>
+                        {custom}
+                        <span style={{ cursor: 'pointer', fontWeight: 'bold', marginLeft: '4px' }}
+                          onClick={() => setEditForm(prev => ({ ...prev, amenities: (prev.amenities || []).filter(a => a !== custom) }))}>×</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </Col>
             </Row>
           </Form>
@@ -879,6 +918,43 @@ const AdminBeaches = () => {
                     </Col>
                   ))}
                 </Row>
+                <hr className="my-3" />
+                <p className="text-muted small mb-2">Add a custom amenity:</p>
+                <div className="d-flex gap-2 mb-2">
+                  <Form.Control
+                    type="text"
+                    placeholder="e.g. BBQ Area, Swimming Pool..."
+                    value={addCustomAmenity}
+                    onChange={e => setAddCustomAmenity(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const val = addCustomAmenity.trim();
+                        if (val && !(addForm.amenities || []).includes(val))
+                          setAddForm(prev => ({ ...prev, amenities: [...(prev.amenities || []), val] }));
+                        setAddCustomAmenity('');
+                      }
+                    }}
+                    style={{ maxWidth: '300px' }}
+                  />
+                  <Button variant="outline-primary" size="sm" onClick={() => {
+                    const val = addCustomAmenity.trim();
+                    if (val && !(addForm.amenities || []).includes(val))
+                      setAddForm(prev => ({ ...prev, amenities: [...(prev.amenities || []), val] }));
+                    setAddCustomAmenity('');
+                  }}>+ Add</Button>
+                </div>
+                {(addForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).length > 0 && (
+                  <div className="d-flex flex-wrap gap-2">
+                    {(addForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).map(custom => (
+                      <span key={custom} className="badge bg-info d-inline-flex align-items-center gap-1 px-2 py-2" style={{ fontSize: '0.8rem' }}>
+                        {custom}
+                        <span style={{ cursor: 'pointer', fontWeight: 'bold', marginLeft: '4px' }}
+                          onClick={() => setAddForm(prev => ({ ...prev, amenities: (prev.amenities || []).filter(a => a !== custom) }))}>×</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </Col>
 
               {/* Images */}

@@ -16,6 +16,7 @@ const OwnerBeachEdit = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [beach, setBeach] = useState(null);
+  const [customAmenityInput, setCustomAmenityInput] = useState('');
   const AMENITY_OPTIONS = [
     'Restrooms', 'Parking', 'Food Stalls', 'Wi-Fi', 'Life Guards',
     'First Aid', 'Shower Area', 'Changing Rooms', 'Picnic Area', 'Kayaking', 'Snorkeling'
@@ -454,6 +455,59 @@ const OwnerBeachEdit = () => {
                 </Col>
               ))}
             </Row>
+
+            {/* Custom amenities */}
+            <hr className="my-3" />
+            <p className="text-muted small mb-2">Add a custom amenity not listed above:</p>
+            <div className="d-flex gap-2 mb-2">
+              <Form.Control
+                type="text"
+                placeholder="e.g. BBQ Area, Swimming Pool, Boat Rental..."
+                value={customAmenityInput}
+                onChange={e => setCustomAmenityInput(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const val = customAmenityInput.trim();
+                    if (val && !formData.amenities.includes(val)) {
+                      setFormData(prev => ({ ...prev, amenities: [...prev.amenities, val] }));
+                    }
+                    setCustomAmenityInput('');
+                  }
+                }}
+                style={{ maxWidth: '320px' }}
+              />
+              <Button
+                variant="outline-primary"
+                size="sm"
+                onClick={() => {
+                  const val = customAmenityInput.trim();
+                  if (val && !formData.amenities.includes(val)) {
+                    setFormData(prev => ({ ...prev, amenities: [...prev.amenities, val] }));
+                  }
+                  setCustomAmenityInput('');
+                }}
+              >+ Add</Button>
+            </div>
+            {/* Show custom amenities as removable badges */}
+            {formData.amenities.filter(a => !AMENITY_OPTIONS.includes(a)).length > 0 && (
+              <div className="d-flex flex-wrap gap-2">
+                {formData.amenities.filter(a => !AMENITY_OPTIONS.includes(a)).map(custom => (
+                  <Badge
+                    key={custom}
+                    bg="info"
+                    className="d-flex align-items-center gap-1 px-2 py-2"
+                    style={{ fontSize: '0.8rem', cursor: 'default' }}
+                  >
+                    {custom}
+                    <span
+                      style={{ cursor: 'pointer', marginLeft: '4px', fontWeight: 'bold' }}
+                      onClick={() => setFormData(prev => ({ ...prev, amenities: prev.amenities.filter(a => a !== custom) }))}
+                    >×</span>
+                  </Badge>
+                ))}
+              </div>
+            )}
           </Card.Body>
         </Card>
 
