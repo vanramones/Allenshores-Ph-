@@ -280,30 +280,26 @@ const OwnerReports = () => {
         },
         alternateRowStyles: { fillColor: [240, 253, 250] },
         columnStyles: {
-          0: { cellWidth: 26, fontStyle: 'bold', textColor: teal },
+          0: { cellWidth: 28, fontStyle: 'bold', textColor: teal },
           1: { cellWidth: 30 },
           2: { cellWidth: 42 },
           3: { cellWidth: 24 },
-          4: { cellWidth: 20 },
+          4: { cellWidth: 22 },
           5: { cellWidth: 22 },
           6: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
           7: { cellWidth: 20 },
-          8: { cellWidth: 22, halign: 'center', fontStyle: 'bold' },
-          9: { cellWidth: 28, halign: 'right', fontStyle: 'bold' },
+          8: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
+          9: { cellWidth: 29, halign: 'right', fontStyle: 'bold' },
         },
-        didDrawCell: (data) => {
+        didParseCell: (data) => {
           if (data.column.index === 8 && data.section === 'body') {
-            const val = data.cell.text[0];
-            if (val === 'CONFIRMED')  pdf.setTextColor(...green);
-            else if (val === 'PENDING')    pdf.setTextColor(...amber);
-            else if (val === 'CANCELLED')  pdf.setTextColor(...red);
-            pdf.setFont('helvetica', 'bold');
-            pdf.setFontSize(7.5);
-            const { x, y: cy, width, height } = data.cell;
-            pdf.text(val, x + width / 2, cy + height / 2 + 1.5, { align: 'center' });
+            const val = (data.cell.raw || '').toString();
+            if (val === 'CONFIRMED')      data.cell.styles.textColor = green;
+            else if (val === 'PENDING')   data.cell.styles.textColor = amber;
+            else if (val === 'CANCELLED') data.cell.styles.textColor = red;
           }
           if (data.column.index === 9 && data.section === 'body') {
-            pdf.setTextColor(...purple);
+            data.cell.styles.textColor = purple;
           }
         },
         margin: { left: 8, right: 8 },
@@ -333,12 +329,12 @@ const OwnerReports = () => {
           2: { cellWidth: 180 },
           3: { cellWidth: 30 },
         },
-        didDrawCell: (data) => {
+        didParseCell: (data) => {
           if (data.column.index === 1 && data.section === 'body') {
-            const rating = parseFloat(data.cell.text[0]);
-            if (rating >= 4) pdf.setTextColor(...green);
-            else if (rating >= 3) pdf.setTextColor(...amber);
-            else pdf.setTextColor(...red);
+            const rating = parseFloat(data.cell.raw || 0);
+            if (rating >= 4)      data.cell.styles.textColor = green;
+            else if (rating >= 3) data.cell.styles.textColor = amber;
+            else                  data.cell.styles.textColor = red;
           }
         },
         margin: { left: 8, right: 8 },
