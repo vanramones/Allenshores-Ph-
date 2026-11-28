@@ -129,125 +129,192 @@ const OwnerReports = () => {
       return;
     }
 
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const W = pdf.internal.pageSize.getWidth();
-    const teal = [15, 118, 110];
-    const white = [255, 255, 255];
-    const gray = [100, 100, 100];
-    const dark = [30, 41, 59];
+    // Use landscape for wider table
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const W = pdf.internal.pageSize.getWidth();   // 297
+    const H = pdf.internal.pageSize.getHeight();  // 210
+    const teal     = [15, 118, 110];
+    const tealDark = [10, 85, 80];
+    const tealLight= [204, 251, 241];
+    const white    = [255, 255, 255];
+    const dark     = [30, 41, 59];
+    const slate    = [71, 85, 105];
+    const green    = [21, 128, 61];
+    const amber    = [146, 64, 14];
+    const red      = [185, 28, 28];
+    const purple   = [109, 40, 217];
     const beachName = summary?.beach?.name || 'N/A';
     const dateLabel = dateRange.from_date && dateRange.to_date
       ? `${dateRange.from_date}  to  ${dateRange.to_date}`
-      : 'All-time (no date filter applied)';
+      : 'All-time';
+    const fmtMoney = (n) => `PHP ${Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 
-    // ── Cover / Header ──────────────────────────────────────────────────
+    // ── Decorative header band ───────────────────────────────────────────
+    // Dark teal top bar
+    pdf.setFillColor(...tealDark);
+    pdf.rect(0, 0, W, 36, 'F');
+    // Accent stripe
+    pdf.setFillColor(13, 148, 136);
+    pdf.rect(0, 36, W, 3, 'F');
+
+    // Logo circle
+    pdf.setFillColor(...white);
+    pdf.circle(18, 18, 10, 'F');
     pdf.setFillColor(...teal);
-    pdf.rect(0, 0, W, 32, 'F');
+    pdf.circle(18, 18, 8, 'F');
     pdf.setTextColor(...white);
-    pdf.setFontSize(16);
+    pdf.setFontSize(8);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('AllenShores PH', 10, 12);
+    pdf.text('AP', 18, 20, { align: 'center' });
+
+    // Title
+    pdf.setTextColor(...white);
+    pdf.setFontSize(20);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('AllenShores PH', 32, 14);
     pdf.setFontSize(10);
     pdf.setFont('helvetica', 'normal');
-    pdf.text('Beach Owner Report', 10, 19);
-    pdf.setFontSize(8);
-    pdf.text(`Beach: ${beachName}`, 10, 26);
-    pdf.text(`Period: ${dateLabel}`, 10, 30);
-    pdf.setFontSize(8);
-    pdf.text(`Generated: ${new Date().toLocaleString()}`, W - 10, 30, { align: 'right' });
+    pdf.setTextColor(167, 243, 208);
+    pdf.text('Beach Owner Report  -  Bookings & Reviews', 32, 22);
 
-    let y = 40;
+    // Beach info
+    pdf.setFontSize(8);
+    pdf.setTextColor(204, 251, 241);
+    pdf.text(`Beach: ${beachName}`, 32, 30);
+    pdf.text(`Period: ${dateLabel}`, 110, 30);
 
-    // ── Section helper ──────────────────────────────────────────────────
-    const sectionTitle = (title) => {
-      if (y > 260) { pdf.addPage(); y = 15; }
-      pdf.setFillColor(...teal);
-      pdf.rect(10, y, W - 20, 7, 'F');
+    // Generated timestamp (right aligned)
+    pdf.setFontSize(7.5);
+    pdf.setTextColor(167, 243, 208);
+    pdf.text(`Generated: ${new Date().toLocaleString()}`, W - 8, 30, { align: 'right' });
+
+    let y = 46;
+
+    // ── Section title helper ─────────────────────────────────────────────
+    const sectionTitle = (title, color = teal) => {
+      if (y > H - 25) { pdf.addPage(); y = 12; }
+      pdf.setFillColor(...color);
+      pdf.rect(8, y, W - 16, 8, 'F');
+      // left accent bar
+      pdf.setFillColor(167, 243, 208);
+      pdf.rect(8, y, 3, 8, 'F');
       pdf.setTextColor(...white);
       pdf.setFontSize(9);
       pdf.setFont('helvetica', 'bold');
-      pdf.text(title, 13, y + 5);
-      y += 10;
+      pdf.text(title, 14, y + 5.5);
+      y += 11;
     };
+
+    // ── Stats summary cards ──────────────────────────────────────────────
+    if (bookingsReport?.stats) {
+      const { confirmed, pending, cancelled, totalGuests: tg, totalRevenue: tr } = bookingsReport.stats;
+      const cards = [
+        { label: 'Total Bookings', value: String(bookingsReport.bookings.length), bg: teal,    fg: white  },
+        { label: 'Confirmed',      value: String(confirmed), bg: [22, 101, 52],  fg: white  },
+        { label: 'Pending',        value: String(pending),   bg: [120, 53, 15],  fg: white  },
+        { label: 'Cancelled',      value: String(cancelled), bg: [153, 27, 27],  fg: white  },
+        { label: 'Total Guests',   value: String(tg),        bg: [30, 64, 175],  fg: white  },
+        { label: 'Total Revenue',  value: fmtMoney(tr),      bg: [88, 28, 135],  fg: white  },
+      ];
+      const cardW = (W - 16) / cards.length;
+      cards.forEach((c, i) => {
+        const cx = 8 + i * cardW;
+        pdf.setFillColor(...c.bg);
+        pdf.roundedRect(cx, y, cardW - 2, 16, 2, 2, 'F');
+        pdf.setTextColor(...c.fg);
+        pdf.setFontSize(13);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(c.value, cx + (cardW - 2) / 2, y + 9, { align: 'center' });
+        pdf.setFontSize(6.5);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(c.label, cx + (cardW - 2) / 2, y + 14, { align: 'center' });
+      });
+      y += 20;
+    }
 
     // ── 1. Bookings Detail ───────────────────────────────────────────────
     if (bookingsReport && bookingsReport.bookings && bookingsReport.bookings.length > 0) {
-      if (y > 200) { pdf.addPage(); y = 15; }
-      sectionTitle(`1. Bookings Detail  (${bookingsReport.bookings.length} records)`);
+      sectionTitle(`1.  Bookings Detail  (${bookingsReport.bookings.length} records)`);
+      const { totalGuests: tg, totalRevenue: tr } = bookingsReport.stats;
 
-      // Stats summary row above the table
-      const { confirmed, pending, cancelled, totalGuests: tg, totalRevenue: tr } = bookingsReport.stats;
       autoTable(pdf, {
         startY: y,
-        head: [['Confirmed', 'Pending', 'Cancelled', 'Total Guests', 'Total Revenue']],
-        body: [[
-          String(confirmed), String(pending), String(cancelled), String(tg),
-          `₱ ${(tr || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
-        ]],
-        styles: { fontSize: 8, cellPadding: 3, halign: 'center' },
-        headStyles: { fillColor: [15, 118, 110, 0.6], textColor: white, fontStyle: 'bold', halign: 'center' },
-        bodyStyles: { fontStyle: 'bold' },
-        margin: { left: 10, right: 10 },
-      });
-      y = pdf.lastAutoTable.finalY + 4;
-
-      // Full booking rows
-      autoTable(pdf, {
-        startY: y,
-        head: [['Ref #', 'Full Name', 'Contact', 'Visit Date', 'People', 'Visit Type', 'Activity', 'Status', 'Total']],
+        head: [['Ref #', 'Full Name', 'Email', 'Phone', 'Nationality', 'Visit Date', 'Pax', 'Visit Type', 'Status', 'Amount']],
         body: bookingsReport.bookings.map(b => {
-          const price = parseFloat(b.beach_price || 0);
+          const price  = parseFloat(b.beach_price || 0);
           const people = parseInt(b.people || 0);
-          const total = parseFloat(b.total_amount || (price * people) || 0);
+          const total  = parseFloat(b.total_amount || (price * people) || 0);
           return [
             b.booking_ref || '—',
-            b.full_name || '—',
-            `${b.email || '—'}\n${b.phone || '—'}\n${b.nationality || '—'}`,
+            b.full_name   || '—',
+            b.email       || '—',
+            b.phone       || '—',
+            b.nationality || '—',
             formatDate(b.visit_date),
             String(people),
             (b.visit_type || '—').replace('_', ' '),
-            b.activity_pref || '—',
             (b.status || '').toUpperCase(),
-            `₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+            fmtMoney(total),
           ];
         }),
-        foot: [[
-          '', 'TOTAL', '', '', String(tg),
-          '', '', '',
-          `₱${(tr || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
-        ]],
-        styles: { fontSize: 7.5, cellPadding: 2.5 },
-        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold', fontSize: 7.5 },
-        footStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        foot: [['', 'GRAND TOTAL', '', '', '', '', String(tg), '', '', fmtMoney(tr)]],
+        styles: {
+          fontSize: 8,
+          cellPadding: { top: 3, bottom: 3, left: 3, right: 3 },
+          textColor: dark,
+          lineColor: [226, 232, 240],
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fillColor: teal,
+          textColor: white,
+          fontStyle: 'bold',
+          fontSize: 8,
+          halign: 'center',
+        },
+        footStyles: {
+          fillColor: tealDark,
+          textColor: white,
+          fontStyle: 'bold',
+          fontSize: 8.5,
+        },
         alternateRowStyles: { fillColor: [240, 253, 250] },
         columnStyles: {
-          0: { cellWidth: 22 },
-          1: { cellWidth: 28 },
-          2: { cellWidth: 36 },
-          3: { cellWidth: 20 },
-          4: { cellWidth: 10, halign: 'center' },
-          5: { cellWidth: 18 },
-          6: { cellWidth: 18 },
-          7: { cellWidth: 18, halign: 'center' },
-          8: { cellWidth: 20, halign: 'right' }
+          0: { cellWidth: 26, fontStyle: 'bold', textColor: teal },
+          1: { cellWidth: 30 },
+          2: { cellWidth: 42 },
+          3: { cellWidth: 24 },
+          4: { cellWidth: 20 },
+          5: { cellWidth: 22 },
+          6: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+          7: { cellWidth: 20 },
+          8: { cellWidth: 22, halign: 'center', fontStyle: 'bold' },
+          9: { cellWidth: 28, halign: 'right', fontStyle: 'bold' },
         },
         didDrawCell: (data) => {
-          if (data.column.index === 7 && data.section === 'body') {
+          if (data.column.index === 8 && data.section === 'body') {
             const val = data.cell.text[0];
-            if (val === 'CONFIRMED') pdf.setTextColor(21, 128, 61);
-            else if (val === 'PENDING') pdf.setTextColor(161, 98, 7);
-            else if (val === 'CANCELLED') pdf.setTextColor(185, 28, 28);
+            if (val === 'CONFIRMED')  pdf.setTextColor(...green);
+            else if (val === 'PENDING')    pdf.setTextColor(...amber);
+            else if (val === 'CANCELLED')  pdf.setTextColor(...red);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(7.5);
+            const { x, y: cy, width, height } = data.cell;
+            pdf.text(val, x + width / 2, cy + height / 2 + 1.5, { align: 'center' });
+          }
+          if (data.column.index === 9 && data.section === 'body') {
+            pdf.setTextColor(...purple);
           }
         },
-        margin: { left: 10, right: 10 },
+        margin: { left: 8, right: 8 },
       });
-      y = pdf.lastAutoTable.finalY + 8;
+      y = pdf.lastAutoTable.finalY + 10;
     }
 
-    // ── 3. Reviews List ─────────────────────────────────────────────────
+    // ── 2. Reviews ───────────────────────────────────────────────────────
     if (reviewsReport && reviewsReport.reviews && reviewsReport.reviews.length > 0) {
-      if (y > 240) { pdf.addPage(); y = 15; }
-      sectionTitle(`2. Reviews  (${reviewsReport.reviews.length} records)`);
+      if (y > H - 30) { pdf.addPage(); y = 12; }
+      sectionTitle(`2.  Reviews  (${reviewsReport.reviews.length} records)`, [30, 64, 175]);
       autoTable(pdf, {
         startY: y,
         head: [['Reviewer', 'Rating', 'Comment', 'Date']],
@@ -255,30 +322,47 @@ const OwnerReports = () => {
           r.reviewer_name || r.author || 'Anonymous',
           `${r.rating} / 5`,
           r.comment || '—',
-          formatDate(r.created_at)
+          formatDate(r.created_at),
         ]),
-        styles: { fontSize: 8, cellPadding: 2.5 },
-        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [240, 253, 250] },
-        columnStyles: { 2: { cellWidth: 80 } },
-        margin: { left: 10, right: 10 },
+        styles: { fontSize: 8, cellPadding: 3, textColor: dark, lineColor: [226, 232, 240], lineWidth: 0.2 },
+        headStyles: { fillColor: [30, 64, 175], textColor: white, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [239, 246, 255] },
+        columnStyles: {
+          0: { cellWidth: 40 },
+          1: { cellWidth: 20, halign: 'center', fontStyle: 'bold' },
+          2: { cellWidth: 180 },
+          3: { cellWidth: 30 },
+        },
+        didDrawCell: (data) => {
+          if (data.column.index === 1 && data.section === 'body') {
+            const rating = parseFloat(data.cell.text[0]);
+            if (rating >= 4) pdf.setTextColor(...green);
+            else if (rating >= 3) pdf.setTextColor(...amber);
+            else pdf.setTextColor(...red);
+          }
+        },
+        margin: { left: 8, right: 8 },
       });
       y = pdf.lastAutoTable.finalY + 8;
     }
 
-
-
-    // ── Footer on last page ─────────────────────────────────────────────
+    // ── Footer on every page ─────────────────────────────────────────────
     const pageCount = pdf.internal.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
       pdf.setPage(i);
+      // footer bar
+      pdf.setFillColor(...tealDark);
+      pdf.rect(0, H - 8, W, 8, 'F');
       pdf.setFontSize(7);
-      pdf.setTextColor(180, 180, 180);
-      pdf.text(`AllenShores PH  |  Page ${i} of ${pageCount}  |  ${new Date().toLocaleDateString()}`, W / 2, 292, { align: 'center' });
+      pdf.setTextColor(...tealLight);
+      pdf.text('AllenShores PH  —  Confidential Beach Owner Report', 10, H - 3.5);
+      pdf.text(`Page ${i} of ${pageCount}`, W - 10, H - 3.5, { align: 'right' });
+      pdf.setTextColor(167, 243, 208);
+      pdf.text(new Date().toLocaleDateString(), W / 2, H - 3.5, { align: 'center' });
     }
 
     const fileBeach = (summary?.beach?.name || 'report').replace(/\s+/g, '_');
-    const fileDate = dateRange.from_date && dateRange.to_date
+    const fileDate  = dateRange.from_date && dateRange.to_date
       ? `${dateRange.from_date}_to_${dateRange.to_date}`
       : new Date().toISOString().split('T')[0];
     pdf.save(`${fileBeach}_Report_${fileDate}.pdf`);
