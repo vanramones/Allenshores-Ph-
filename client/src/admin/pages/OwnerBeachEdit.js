@@ -387,31 +387,7 @@ const OwnerBeachEdit = () => {
           </Card.Body>
         </Card>
 
-        {/* Weather & Temperature Card */}
-        <Card className="mb-4 border-0 shadow-sm">
-          <Card.Header className="bg-white py-3">
-            <h5 className="mb-0 fw-bold">
-              <FaThermometerHalf className="me-2 text-warning" />
-              Weather & Water Temperature
-            </h5>
-          </Card.Header>
-          <Card.Body>
-            <Row className="g-3">
-              <Col md={12}>
-                <Form.Group>
-                  <Form.Label>Weather Info</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="weather_info"
-                    value={formData.weather_info}
-                    onChange={handleChange}
-                    placeholder="e.g., Sunny, Calm waters"
-                  />
-                </Form.Group>
-              </Col>
-            </Row>
-          </Card.Body>
-        </Card>
+
 
         {/* Amenities Card */}
         <Card className="mb-4 border-0 shadow-sm">

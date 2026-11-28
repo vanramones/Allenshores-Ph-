@@ -459,22 +459,7 @@ const BeachDetail = () => {
                     </div>
                   </Col>
 
-                  {/* Weather Info */}
-                  <Col xs={12} md={6}>
-                    <div className="beach-avail-card weather-card">
-                      <div className="beach-avail-icon weather-icon">
-                        <FaSun />
-                      </div>
-                      <div className="beach-avail-info">
-                        <div className="beach-avail-title">Weather Conditions</div>
-                        <div className="beach-avail-details">
-                          <span className="beach-weather-value">
-                            {beach.weather_info || 'N/A'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </Col>
+
                 </Row>
               </Card.Body>
             </Card>
