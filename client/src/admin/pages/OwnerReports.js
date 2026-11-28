@@ -129,10 +129,9 @@ const OwnerReports = () => {
       return;
     }
 
-    // Use landscape for wider table
-    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    const W = pdf.internal.pageSize.getWidth();   // 297
-    const H = pdf.internal.pageSize.getHeight();  // 210
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const W = pdf.internal.pageSize.getWidth();   // 210
+    const H = pdf.internal.pageSize.getHeight();  // 297
     const teal     = [15, 118, 110];
     const tealDark = [10, 85, 80];
     const tealLight= [204, 251, 241];
@@ -259,8 +258,8 @@ const OwnerReports = () => {
         }),
         foot: [['', 'GRAND TOTAL', '', '', '', '', String(tg), '', '', fmtMoney(tr)]],
         styles: {
-          fontSize: 8,
-          cellPadding: { top: 3, bottom: 3, left: 3, right: 3 },
+          fontSize: 7,
+          cellPadding: { top: 2.5, bottom: 2.5, left: 2, right: 2 },
           textColor: dark,
           lineColor: [226, 232, 240],
           lineWidth: 0.2,
@@ -269,27 +268,28 @@ const OwnerReports = () => {
           fillColor: teal,
           textColor: white,
           fontStyle: 'bold',
-          fontSize: 8,
+          fontSize: 7,
           halign: 'center',
         },
         footStyles: {
           fillColor: tealDark,
           textColor: white,
           fontStyle: 'bold',
-          fontSize: 8.5,
+          fontSize: 7.5,
         },
         alternateRowStyles: { fillColor: [240, 253, 250] },
+        // Portrait A4: usable width ~194mm (210 - 8*2 margins)
         columnStyles: {
-          0: { cellWidth: 28, fontStyle: 'bold', textColor: teal },
-          1: { cellWidth: 30 },
-          2: { cellWidth: 40 },
-          3: { cellWidth: 24 },
-          4: { cellWidth: 22 },
-          5: { cellWidth: 26 },   // Visit Date — wide enough for "Dec 25, 2026"
-          6: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },  // Pax
-          7: { cellWidth: 20 },
-          8: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
-          9: { cellWidth: 29, halign: 'right', fontStyle: 'bold' },
+          0: { cellWidth: 20, fontStyle: 'bold', textColor: teal }, // Ref
+          1: { cellWidth: 24 },                                      // Full Name
+          2: { cellWidth: 34 },                                      // Email
+          3: { cellWidth: 20 },                                      // Phone
+          4: { cellWidth: 16 },                                      // Nationality
+          5: { cellWidth: 20 },                                      // Visit Date
+          6: { cellWidth: 9, halign: 'center', fontStyle: 'bold' }, // Pax
+          7: { cellWidth: 16 },                                      // Visit Type
+          8: { cellWidth: 20, halign: 'center', fontStyle: 'bold' }, // Status
+          9: { cellWidth: 21, halign: 'right', fontStyle: 'bold' },  // Amount
         },
         didParseCell: (data) => {
           if (data.column.index === 8 && data.section === 'body') {
