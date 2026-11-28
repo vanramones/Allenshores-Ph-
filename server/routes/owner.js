@@ -463,19 +463,24 @@ router.get('/reports/bookings', async (req, res) => {
     const whereClause = 'WHERE ' + conditions.join(' AND ');
 
     const { rows: bookings } = await db.query(`
-      SELECT bk.*, b.name as beach_name
+      SELECT bk.*,
+        b.name as beach_name,
+        b.price as beach_price,
+        (bk.people * COALESCE(CAST(NULLIF(b.price,'') AS NUMERIC), 0)) as total_amount
       FROM bookings bk
       LEFT JOIN beaches b ON bk.beach_id = b.id
       ${whereClause}
       ORDER BY bk.visit_date DESC
     `, params);
 
+    const confirmedBookings = bookings.filter(b => b.status === 'confirmed');
     const stats = {
       total: bookings.length,
-      confirmed: bookings.filter(b => b.status === 'confirmed').length,
+      confirmed: confirmedBookings.length,
       pending: bookings.filter(b => b.status === 'pending').length,
       cancelled: bookings.filter(b => b.status === 'cancelled').length,
-      totalGuests: bookings.filter(b => b.status === 'confirmed').reduce((sum, b) => sum + b.people, 0)
+      totalGuests: confirmedBookings.reduce((sum, b) => sum + (b.people || 0), 0),
+      totalRevenue: confirmedBookings.reduce((sum, b) => sum + parseFloat(b.total_amount || 0), 0)
     };
 
     res.json({ bookings, stats });

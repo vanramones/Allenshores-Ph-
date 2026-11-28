@@ -167,6 +167,8 @@ const OwnerReports = () => {
 
     // ── 1. Summary Stats ────────────────────────────────────────────────
     sectionTitle('1. Summary Overview');
+    // Calculate total revenue from bookingsReport if available
+    const totalRevenue = bookingsReport?.stats?.totalRevenue || 0;
     autoTable(pdf, {
       startY: y,
       head: [['Metric', 'Value']],
@@ -176,6 +178,7 @@ const OwnerReports = () => {
         ['  — Pending', String(summary.pendingBookings)],
         ['  — Cancelled', String(summary.cancelledBookings)],
         ['Total Guests', String(summary.totalGuests)],
+        ...(totalRevenue > 0 ? [['Total Revenue (Confirmed)', `₱ ${totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`]] : []),
         ['Average Rating', summary.avgRating ? `${summary.avgRating} / 5.0` : 'No reviews yet'],
         ['Total Reviews', String(summary.totalReviews)],
       ],
@@ -187,35 +190,73 @@ const OwnerReports = () => {
     });
     y = pdf.lastAutoTable.finalY + 8;
 
-    // ── 2. Bookings List ────────────────────────────────────────────────
+    // ── 2. Bookings Detail ───────────────────────────────────────────────
     if (bookingsReport && bookingsReport.bookings && bookingsReport.bookings.length > 0) {
-      if (y > 240) { pdf.addPage(); y = 15; }
+      if (y > 200) { pdf.addPage(); y = 15; }
       sectionTitle(`2. Bookings Detail  (${bookingsReport.bookings.length} records)`);
+
+      // Stats summary row above the table
+      const { confirmed, pending, cancelled, totalGuests: tg, totalRevenue: tr } = bookingsReport.stats;
       autoTable(pdf, {
         startY: y,
-        head: [['Reference', 'Customer', 'Email', 'Visit Date', 'People', 'Status']],
-        body: bookingsReport.bookings.map(b => [
-          b.booking_ref || '—',
-          b.full_name || '—',
-          b.email || '—',
-          formatDate(b.visit_date),
-          String(b.people || 0),
-          (b.status || '').toUpperCase()
-        ]),
-        styles: { fontSize: 8, cellPadding: 2.5 },
-        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        head: [['Confirmed', 'Pending', 'Cancelled', 'Total Guests', 'Total Revenue']],
+        body: [[
+          String(confirmed), String(pending), String(cancelled), String(tg),
+          `₱ ${(tr || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+        ]],
+        styles: { fontSize: 8, cellPadding: 3, halign: 'center' },
+        headStyles: { fillColor: [15, 118, 110, 0.6], textColor: white, fontStyle: 'bold', halign: 'center' },
+        bodyStyles: { fontStyle: 'bold' },
+        margin: { left: 10, right: 10 },
+      });
+      y = pdf.lastAutoTable.finalY + 4;
+
+      // Full booking rows
+      autoTable(pdf, {
+        startY: y,
+        head: [['Ref #', 'Full Name', 'Contact', 'Visit Date', 'People', 'Visit Type', 'Activity', 'Status', 'Total']],
+        body: bookingsReport.bookings.map(b => {
+          const price = parseFloat(b.beach_price || 0);
+          const people = parseInt(b.people || 0);
+          const total = parseFloat(b.total_amount || (price * people) || 0);
+          return [
+            b.booking_ref || '—',
+            b.full_name || '—',
+            `${b.email || '—'}\n${b.phone || '—'}\n${b.nationality || '—'}`,
+            formatDate(b.visit_date),
+            String(people),
+            (b.visit_type || '—').replace('_', ' '),
+            b.activity_pref || '—',
+            (b.status || '').toUpperCase(),
+            `₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+          ];
+        }),
+        foot: [[
+          '', 'TOTAL', '', '', String(tg),
+          '', '', '',
+          `₱${(tr || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+        ]],
+        styles: { fontSize: 7.5, cellPadding: 2.5 },
+        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold', fontSize: 7.5 },
+        footStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [240, 253, 250] },
         columnStyles: {
-          0: { cellWidth: 28 },
-          2: { cellWidth: 40 },
-          5: { halign: 'center' }
+          0: { cellWidth: 22 },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 36 },
+          3: { cellWidth: 20 },
+          4: { cellWidth: 10, halign: 'center' },
+          5: { cellWidth: 18 },
+          6: { cellWidth: 18 },
+          7: { cellWidth: 18, halign: 'center' },
+          8: { cellWidth: 20, halign: 'right' }
         },
         didDrawCell: (data) => {
-          if (data.column.index === 5 && data.section === 'body') {
+          if (data.column.index === 7 && data.section === 'body') {
             const val = data.cell.text[0];
             if (val === 'CONFIRMED') pdf.setTextColor(21, 128, 61);
             else if (val === 'PENDING') pdf.setTextColor(161, 98, 7);
-            else pdf.setTextColor(185, 28, 28);
+            else if (val === 'CANCELLED') pdf.setTextColor(185, 28, 28);
           }
         },
         margin: { left: 10, right: 10 },
