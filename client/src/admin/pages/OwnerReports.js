@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Form, Button, Table, Badge, Tabs, Tab, Spinner } from 'react-bootstrap';
 import {
   FaFileAlt, FaCalendarAlt,
@@ -10,7 +10,7 @@ import { ownerAPI } from '../../services/api';
 import Loading from '../../components/common/Loading';
 import { toast } from 'react-toastify';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import autoTable from 'jspdf-autotable';
 
 const OwnerReports = () => {
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ const OwnerReports = () => {
   const [expandedMonth, setExpandedMonth] = useState(null);
   const [monthBookings, setMonthBookings] = useState({});
   const [monthLoading, setMonthLoading] = useState(null);
-  const printRef = useRef();
+
 
   useEffect(() => {
     fetchReports();
@@ -50,15 +50,19 @@ const OwnerReports = () => {
   const fetchFilteredReports = async () => {
     try {
       setLoading(true);
-      const [summaryRes, bookingsRes, reviewsRes] = await Promise.all([
+      setExpandedMonth(null);
+      setMonthBookings({});
+      const [summaryRes, bookingsRes, reviewsRes, monthlyRes] = await Promise.all([
         ownerAPI.getReportSummary(dateRange),
         ownerAPI.getReportBookings(dateRange),
-        ownerAPI.getReportReviews(dateRange)
+        ownerAPI.getReportReviews(dateRange),
+        ownerAPI.getReportMonthly({ year: selectedYear })
       ]);
       setSummary(summaryRes.data);
       setBookingsReport(bookingsRes.data);
       setReviewsReport(reviewsRes.data);
-      toast.success('Reports generated successfully');
+      setMonthlyReport(monthlyRes.data);
+      toast.success('Report generated successfully');
     } catch (error) {
       console.error('Error fetching filtered reports:', error);
       toast.error('Failed to generate reports');
@@ -114,58 +118,194 @@ const OwnerReports = () => {
     }
   };
 
-  const exportToPDF = async () => {
+  const exportToPDF = () => {
     if (!summary) {
-      toast.warning('No report data yet. Generate a report first.');
+      toast.warning('Please generate a report first before downloading PDF.');
       return;
     }
-    toast.info('Generating PDF, please wait...');
-    try {
-      const element = printRef.current;
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = pageWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let y = 10;
-      // Header
-      pdf.setFontSize(14);
-      pdf.setTextColor(15, 118, 110);
-      pdf.text('AllenShores PH - Beach Owner Report', 10, y);
-      y += 7;
+
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const W = pdf.internal.pageSize.getWidth();
+    const teal = [15, 118, 110];
+    const white = [255, 255, 255];
+    const gray = [100, 100, 100];
+    const dark = [30, 41, 59];
+    const beachName = summary?.beach?.name || 'N/A';
+    const dateLabel = dateRange.from_date && dateRange.to_date
+      ? `${dateRange.from_date}  to  ${dateRange.to_date}`
+      : 'All-time (no date filter applied)';
+
+    // ── Cover / Header ──────────────────────────────────────────────────
+    pdf.setFillColor(...teal);
+    pdf.rect(0, 0, W, 32, 'F');
+    pdf.setTextColor(...white);
+    pdf.setFontSize(16);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('AllenShores PH', 10, 12);
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Beach Owner Report', 10, 19);
+    pdf.setFontSize(8);
+    pdf.text(`Beach: ${beachName}`, 10, 26);
+    pdf.text(`Period: ${dateLabel}`, 10, 30);
+    pdf.setFontSize(8);
+    pdf.text(`Generated: ${new Date().toLocaleString()}`, W - 10, 30, { align: 'right' });
+
+    let y = 40;
+
+    // ── Section helper ──────────────────────────────────────────────────
+    const sectionTitle = (title) => {
+      if (y > 260) { pdf.addPage(); y = 15; }
+      pdf.setFillColor(...teal);
+      pdf.rect(10, y, W - 20, 7, 'F');
+      pdf.setTextColor(...white);
       pdf.setFontSize(9);
-      pdf.setTextColor(100, 100, 100);
-      pdf.text(`Beach: ${summary?.beach?.name || 'N/A'}`, 10, y); y += 5;
-      pdf.text(`Generated: ${new Date().toLocaleString()}`, 10, y); y += 5;
-      if (dateRange.from_date && dateRange.to_date) {
-        pdf.text(`Date Range: ${dateRange.from_date} to ${dateRange.to_date}`, 10, y); y += 5;
-      }
-      y += 2;
-      // Split into pages if needed
-      let remaining = imgHeight;
-      let srcY = 0;
-      while (remaining > 0) {
-        const sliceH = Math.min(pageHeight - y - 10, remaining);
-        const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = (sliceH / imgWidth) * canvas.width;
-        const ctx = sliceCanvas.getContext('2d');
-        ctx.drawImage(canvas, 0, srcY * (canvas.width / imgWidth), canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
-        pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 10, y, imgWidth, sliceH);
-        srcY += sliceH;
-        remaining -= sliceH;
-        if (remaining > 0) { pdf.addPage(); y = 10; }
-      }
-      const beachName = (summary?.beach?.name || 'report').replace(/\s+/g, '_');
-      const dateStr = dateRange.from_date && dateRange.to_date ? `${dateRange.from_date}_to_${dateRange.to_date}` : new Date().toISOString().split('T')[0];
-      pdf.save(`${beachName}_Report_${dateStr}.pdf`);
-      toast.success('PDF downloaded successfully!');
-    } catch (err) {
-      console.error('PDF export error:', err);
-      toast.error('Failed to generate PDF');
+      pdf.setFont('helvetica', 'bold');
+      pdf.text(title, 13, y + 5);
+      y += 10;
+    };
+
+    // ── 1. Summary Stats ────────────────────────────────────────────────
+    sectionTitle('1. Summary Overview');
+    autoTable(pdf, {
+      startY: y,
+      head: [['Metric', 'Value']],
+      body: [
+        ['Total Bookings', String(summary.totalBookings)],
+        ['  — Confirmed', String(summary.confirmedBookings)],
+        ['  — Pending', String(summary.pendingBookings)],
+        ['  — Cancelled', String(summary.cancelledBookings)],
+        ['Total Guests', String(summary.totalGuests)],
+        ['Average Rating', summary.avgRating ? `${summary.avgRating} / 5.0` : 'No reviews yet'],
+        ['Total Reviews', String(summary.totalReviews)],
+      ],
+      styles: { fontSize: 9, cellPadding: 3 },
+      headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [240, 253, 250] },
+      columnStyles: { 0: { fontStyle: 'bold', textColor: dark }, 1: { textColor: dark } },
+      margin: { left: 10, right: 10 },
+    });
+    y = pdf.lastAutoTable.finalY + 8;
+
+    // ── 2. Bookings List ────────────────────────────────────────────────
+    if (bookingsReport && bookingsReport.bookings && bookingsReport.bookings.length > 0) {
+      if (y > 240) { pdf.addPage(); y = 15; }
+      sectionTitle(`2. Bookings Detail  (${bookingsReport.bookings.length} records)`);
+      autoTable(pdf, {
+        startY: y,
+        head: [['Reference', 'Customer', 'Email', 'Visit Date', 'People', 'Status']],
+        body: bookingsReport.bookings.map(b => [
+          b.booking_ref || '—',
+          b.full_name || '—',
+          b.email || '—',
+          formatDate(b.visit_date),
+          String(b.people || 0),
+          (b.status || '').toUpperCase()
+        ]),
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 253, 250] },
+        columnStyles: {
+          0: { cellWidth: 28 },
+          2: { cellWidth: 40 },
+          5: { halign: 'center' }
+        },
+        didDrawCell: (data) => {
+          if (data.column.index === 5 && data.section === 'body') {
+            const val = data.cell.text[0];
+            if (val === 'CONFIRMED') pdf.setTextColor(21, 128, 61);
+            else if (val === 'PENDING') pdf.setTextColor(161, 98, 7);
+            else pdf.setTextColor(185, 28, 28);
+          }
+        },
+        margin: { left: 10, right: 10 },
+      });
+      y = pdf.lastAutoTable.finalY + 8;
+    } else if (bookingsReport) {
+      if (y > 260) { pdf.addPage(); y = 15; }
+      sectionTitle('2. Bookings Detail');
+      pdf.setFontSize(9);
+      pdf.setTextColor(...gray);
+      pdf.text('No bookings found for the selected date range.', 13, y);
+      y += 10;
     }
+
+    // ── 3. Reviews List ─────────────────────────────────────────────────
+    if (reviewsReport && reviewsReport.reviews && reviewsReport.reviews.length > 0) {
+      if (y > 240) { pdf.addPage(); y = 15; }
+      sectionTitle(`3. Reviews  (${reviewsReport.reviews.length} records)`);
+      autoTable(pdf, {
+        startY: y,
+        head: [['Reviewer', 'Rating', 'Comment', 'Date']],
+        body: reviewsReport.reviews.map(r => [
+          r.reviewer_name || r.author || 'Anonymous',
+          `${r.rating} / 5`,
+          r.comment || '—',
+          formatDate(r.created_at)
+        ]),
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 253, 250] },
+        columnStyles: { 2: { cellWidth: 80 } },
+        margin: { left: 10, right: 10 },
+      });
+      y = pdf.lastAutoTable.finalY + 8;
+    } else if (reviewsReport) {
+      if (y > 260) { pdf.addPage(); y = 15; }
+      sectionTitle('3. Reviews');
+      pdf.setFontSize(9);
+      pdf.setTextColor(...gray);
+      pdf.text('No reviews found for the selected date range.', 13, y);
+      y += 10;
+    }
+
+    // ── 4. Monthly Stats ────────────────────────────────────────────────
+    if (monthlyReport && monthlyReport.data) {
+      if (y > 200) { pdf.addPage(); y = 15; }
+      sectionTitle(`4. Monthly Booking Statistics  (${selectedYear})`);
+      autoTable(pdf, {
+        startY: y,
+        head: [['Month', 'Total', 'Confirmed', 'Pending', 'Cancelled', 'Guests']],
+        body: monthlyReport.data.map(m => [
+          m.name,
+          String(m.total_bookings),
+          String(m.confirmed),
+          String(m.pending),
+          String(m.cancelled),
+          String(m.total_guests)
+        ]),
+        foot: [[
+          'TOTAL',
+          String(monthlyReport.data.reduce((s, m) => s + m.total_bookings, 0)),
+          String(monthlyReport.data.reduce((s, m) => s + m.confirmed, 0)),
+          String(monthlyReport.data.reduce((s, m) => s + m.pending, 0)),
+          String(monthlyReport.data.reduce((s, m) => s + m.cancelled, 0)),
+          String(monthlyReport.data.reduce((s, m) => s + m.total_guests, 0)),
+        ]],
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        footStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [240, 253, 250] },
+        margin: { left: 10, right: 10 },
+      });
+      y = pdf.lastAutoTable.finalY + 8;
+    }
+
+    // ── Footer on last page ─────────────────────────────────────────────
+    const pageCount = pdf.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      pdf.setPage(i);
+      pdf.setFontSize(7);
+      pdf.setTextColor(180, 180, 180);
+      pdf.text(`AllenShores PH  |  Page ${i} of ${pageCount}  |  ${new Date().toLocaleDateString()}`, W / 2, 292, { align: 'center' });
+    }
+
+    const fileBeach = (summary?.beach?.name || 'report').replace(/\s+/g, '_');
+    const fileDate = dateRange.from_date && dateRange.to_date
+      ? `${dateRange.from_date}_to_${dateRange.to_date}`
+      : new Date().toISOString().split('T')[0];
+    pdf.save(`${fileBeach}_Report_${fileDate}.pdf`);
+    toast.success('PDF downloaded successfully!');
   };
 
 
@@ -241,7 +381,7 @@ const OwnerReports = () => {
       </Card>
 
       {/* Report Content */}
-      <div ref={printRef}>
+      <div>
         <Tabs activeKey={activeTab} onSelect={setActiveTab} className="mb-4">
           {/* Summary Tab */}
           <Tab eventKey="summary" title="Summary">
