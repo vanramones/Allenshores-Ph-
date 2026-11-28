@@ -301,54 +301,169 @@ const OwnerReports = () => {
           <Tab eventKey="monthly" title="Monthly Stats">
             <Card>
               <Card.Header className="bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 className="mb-0 fw-bold">Monthly Booking Statistics</h5>
-                <Form.Select
-                  style={{ width: 'auto' }}
-                  value={selectedYear}
-                  onChange={(e) => handleYearChange(parseInt(e.target.value))}
-                >
-                  {[2024, 2025, 2026, 2027].map(year => (
-                    <option key={year} value={year}>{year}</option>
-                  ))}
-                </Form.Select>
+                <div>
+                  <h5 className="mb-0 fw-bold">Monthly Booking Statistics</h5>
+                  <small className="text-muted">Booking breakdown per month for {selectedYear}</small>
+                </div>
+                {/* Styled year dropdown */}
+                <div className="d-flex align-items-center gap-2">
+                  <small className="text-muted fw-semibold">Year:</small>
+                  <div style={{ position: 'relative', display: 'inline-block' }}>
+                    <Form.Select
+                      value={selectedYear}
+                      onChange={(e) => handleYearChange(parseInt(e.target.value))}
+                      style={{
+                        width: '110px',
+                        fontWeight: '600',
+                        color: '#0f766e',
+                        borderColor: '#0f766e',
+                        borderRadius: '8px',
+                        paddingRight: '32px',
+                        cursor: 'pointer',
+                        appearance: 'none',
+                        background: 'linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%)',
+                        boxShadow: '0 1px 4px rgba(15,118,110,0.15)'
+                      }}
+                    >
+                      {[2023, 2024, 2025, 2026, 2027].map(year => (
+                        <option key={year} value={year}>{year}</option>
+                      ))}
+                    </Form.Select>
+                    <FaCalendarAlt
+                      size={12}
+                      style={{
+                        position: 'absolute', right: '10px', top: '50%',
+                        transform: 'translateY(-50%)', color: '#0f766e', pointerEvents: 'none'
+                      }}
+                    />
+                  </div>
+                </div>
               </Card.Header>
               <Card.Body className="p-0">
-                {monthlyReport && (
-                  <Table responsive hover className="mb-0">
-                    <thead>
-                      <tr>
-                        <th>Month</th>
-                        <th>Total</th>
-                        <th>Confirmed</th>
-                        <th>Pending</th>
-                        <th>Cancelled</th>
-                        <th>Guests</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {monthlyReport.data.map(month => (
-                        <tr key={month.month}>
-                          <td><strong>{month.name}</strong></td>
-                          <td>{month.total_bookings}</td>
-                          <td className="text-success">{month.confirmed}</td>
-                          <td className="text-warning">{month.pending}</td>
-                          <td className="text-danger">{month.cancelled}</td>
-                          <td>{month.total_guests}</td>
+                {monthlyReport && (() => {
+                  const totalBookings = monthlyReport.data.reduce((s, m) => s + m.total_bookings, 0);
+                  const maxBookings = Math.max(...monthlyReport.data.map(m => m.total_bookings), 1);
+                  return (
+                    <Table responsive className="mb-0" style={{ fontSize: '0.9rem' }}>
+                      <thead style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)', color: '#fff' }}>
+                        <tr>
+                          <th style={{ color: '#fff', borderBottom: 'none', paddingLeft: '16px' }}>Month</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Bookings</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>
+                            <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '12px' }}>Confirmed</span>
+                          </th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>
+                            <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '12px' }}>Pending</span>
+                          </th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>
+                            <span style={{ background: 'rgba(255,255,255,0.2)', padding: '2px 8px', borderRadius: '12px' }}>Cancelled</span>
+                          </th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Guests</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Distribution</th>
                         </tr>
-                      ))}
-                    </tbody>
-                    <tfoot className="table-light">
-                      <tr>
-                        <td><strong>Total</strong></td>
-                        <td><strong>{monthlyReport.data.reduce((s, m) => s + m.total_bookings, 0)}</strong></td>
-                        <td className="text-success"><strong>{monthlyReport.data.reduce((s, m) => s + m.confirmed, 0)}</strong></td>
-                        <td className="text-warning"><strong>{monthlyReport.data.reduce((s, m) => s + m.pending, 0)}</strong></td>
-                        <td className="text-danger"><strong>{monthlyReport.data.reduce((s, m) => s + m.cancelled, 0)}</strong></td>
-                        <td><strong>{monthlyReport.data.reduce((s, m) => s + m.total_guests, 0)}</strong></td>
-                      </tr>
-                    </tfoot>
-                  </Table>
-                )}
+                      </thead>
+                      <tbody>
+                        {monthlyReport.data.map((month, idx) => {
+                          const hasData = month.total_bookings > 0;
+                          const barWidth = Math.round((month.total_bookings / maxBookings) * 100);
+                          return (
+                            <tr
+                              key={month.month}
+                              style={{
+                                background: hasData
+                                  ? (idx % 2 === 0 ? '#f0fdfa' : '#fff')
+                                  : (idx % 2 === 0 ? '#fafafa' : '#fff'),
+                                borderLeft: hasData ? '3px solid #0f766e' : '3px solid transparent',
+                                transition: 'background 0.2s'
+                              }}
+                            >
+                              <td style={{ paddingLeft: '16px', fontWeight: hasData ? '700' : '400', color: hasData ? '#0f766e' : '#6c757d' }}>
+                                {month.name}
+                              </td>
+                              <td>
+                                <span style={{
+                                  fontWeight: '700',
+                                  color: hasData ? '#1e293b' : '#adb5bd',
+                                  fontSize: hasData ? '1rem' : '0.9rem'
+                                }}>
+                                  {month.total_bookings}
+                                </span>
+                              </td>
+                              <td>
+                                {hasData ? (
+                                  <Badge bg="success" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                                    {month.confirmed}
+                                  </Badge>
+                                ) : <span className="text-muted">—</span>}
+                              </td>
+                              <td>
+                                {hasData ? (
+                                  <Badge bg="warning" text="dark" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                                    {month.pending}
+                                  </Badge>
+                                ) : <span className="text-muted">—</span>}
+                              </td>
+                              <td>
+                                {hasData ? (
+                                  <Badge bg="danger" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                                    {month.cancelled}
+                                  </Badge>
+                                ) : <span className="text-muted">—</span>}
+                              </td>
+                              <td>
+                                <span style={{ color: hasData ? '#0f766e' : '#adb5bd', fontWeight: hasData ? '600' : '400' }}>
+                                  {month.total_guests > 0 ? `${month.total_guests}` : '—'}
+                                </span>
+                              </td>
+                              <td style={{ minWidth: '120px' }}>
+                                {hasData ? (
+                                  <div style={{ display: 'flex', gap: '2px', height: '10px', borderRadius: '5px', overflow: 'hidden', background: '#e9ecef' }}>
+                                    {month.confirmed > 0 && (
+                                      <div style={{ width: `${(month.confirmed / month.total_bookings) * 100}%`, background: '#198754' }} title={`Confirmed: ${month.confirmed}`} />
+                                    )}
+                                    {month.pending > 0 && (
+                                      <div style={{ width: `${(month.pending / month.total_bookings) * 100}%`, background: '#ffc107' }} title={`Pending: ${month.pending}`} />
+                                    )}
+                                    {month.cancelled > 0 && (
+                                      <div style={{ width: `${(month.cancelled / month.total_bookings) * 100}%`, background: '#dc3545' }} title={`Cancelled: ${month.cancelled}`} />
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div style={{ height: '10px', borderRadius: '5px', background: '#e9ecef' }} />
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot>
+                        <tr style={{ background: '#0f766e' }}>
+                          <td style={{ color: '#fff', fontWeight: '700', paddingLeft: '16px' }}>Year Total</td>
+                          <td style={{ color: '#fff', fontWeight: '700' }}>{totalBookings}</td>
+                          <td>
+                            <Badge bg="success" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                              {monthlyReport.data.reduce((s, m) => s + m.confirmed, 0)}
+                            </Badge>
+                          </td>
+                          <td>
+                            <Badge bg="warning" text="dark" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                              {monthlyReport.data.reduce((s, m) => s + m.pending, 0)}
+                            </Badge>
+                          </td>
+                          <td>
+                            <Badge bg="danger" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                              {monthlyReport.data.reduce((s, m) => s + m.cancelled, 0)}
+                            </Badge>
+                          </td>
+                          <td style={{ color: '#fff', fontWeight: '700' }}>{monthlyReport.data.reduce((s, m) => s + m.total_guests, 0)}</td>
+                          <td style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem' }}>
+                            {totalBookings > 0 ? `${totalBookings} total` : 'No data yet'}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </Table>
+                  );
+                })()}
               </Card.Body>
             </Card>
           </Tab>
