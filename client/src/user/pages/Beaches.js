@@ -163,23 +163,7 @@ const Beaches = () => {
                 </Form.Select>
               </Col>
               
-              <Col md={2}>
-                <Form.Label className="fw-semibold" style={{ fontSize: '0.9rem', color: 'var(--dark)' }}>
-                  Beach Type
-                </Form.Label>
-                <Form.Select
-                  value={filters.type}
-                  onChange={(e) => handleFilterChange('type', e.target.value)}
-                  style={{ borderRadius: '12px', padding: '0.65rem 1rem' }}
-                >
-                  <option value="">All Types</option>
-                  <option value="Beach">Beach</option>
-                  <option value="White Sand">White Sand</option>
-                  <option value="Resort">Resort</option>
-                  <option value="Cove">Cove</option>
-                  <option value="Rocky">Rocky</option>
-                </Form.Select>
-              </Col>
+
 
               <Col md={2}>
                 <Form.Label className="fw-semibold" style={{ fontSize: '0.9rem', color: 'var(--dark)' }}>
