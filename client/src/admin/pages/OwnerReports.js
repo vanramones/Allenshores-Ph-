@@ -170,35 +170,10 @@ const OwnerReports = () => {
       y += 10;
     };
 
-    // ── 1. Summary Stats ────────────────────────────────────────────────
-    sectionTitle('1. Summary Overview');
-    // Calculate total revenue from bookingsReport if available
-    const totalRevenue = bookingsReport?.stats?.totalRevenue || 0;
-    autoTable(pdf, {
-      startY: y,
-      head: [['Metric', 'Value']],
-      body: [
-        ['Total Bookings', String(summary.totalBookings)],
-        ['  — Confirmed', String(summary.confirmedBookings)],
-        ['  — Pending', String(summary.pendingBookings)],
-        ['  — Cancelled', String(summary.cancelledBookings)],
-        ['Total Guests', String(summary.totalGuests)],
-        ...(totalRevenue > 0 ? [['Total Revenue (Confirmed)', `₱ ${totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`]] : []),
-        ['Average Rating', summary.avgRating ? `${summary.avgRating} / 5.0` : 'No reviews yet'],
-        ['Total Reviews', String(summary.totalReviews)],
-      ],
-      styles: { fontSize: 9, cellPadding: 3 },
-      headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [240, 253, 250] },
-      columnStyles: { 0: { fontStyle: 'bold', textColor: dark }, 1: { textColor: dark } },
-      margin: { left: 10, right: 10 },
-    });
-    y = pdf.lastAutoTable.finalY + 8;
-
-    // ── 2. Bookings Detail ───────────────────────────────────────────────
+    // ── 1. Bookings Detail ───────────────────────────────────────────────
     if (bookingsReport && bookingsReport.bookings && bookingsReport.bookings.length > 0) {
       if (y > 200) { pdf.addPage(); y = 15; }
-      sectionTitle(`2. Bookings Detail  (${bookingsReport.bookings.length} records)`);
+      sectionTitle(`1. Bookings Detail  (${bookingsReport.bookings.length} records)`);
 
       // Stats summary row above the table
       const { confirmed, pending, cancelled, totalGuests: tg, totalRevenue: tr } = bookingsReport.stats;
@@ -272,7 +247,7 @@ const OwnerReports = () => {
     // ── 3. Reviews List ─────────────────────────────────────────────────
     if (reviewsReport && reviewsReport.reviews && reviewsReport.reviews.length > 0) {
       if (y > 240) { pdf.addPage(); y = 15; }
-      sectionTitle(`3. Reviews  (${reviewsReport.reviews.length} records)`);
+      sectionTitle(`2. Reviews  (${reviewsReport.reviews.length} records)`);
       autoTable(pdf, {
         startY: y,
         head: [['Reviewer', 'Rating', 'Comment', 'Date']],
@@ -291,37 +266,7 @@ const OwnerReports = () => {
       y = pdf.lastAutoTable.finalY + 8;
     }
 
-    // ── 4. Monthly Stats ────────────────────────────────────────────────
-    if (monthlyReport && monthlyReport.data) {
-      if (y > 200) { pdf.addPage(); y = 15; }
-      sectionTitle(`4. Monthly Booking Statistics  (${selectedYear})`);
-      autoTable(pdf, {
-        startY: y,
-        head: [['Month', 'Total', 'Confirmed', 'Pending', 'Cancelled', 'Guests']],
-        body: monthlyReport.data.map(m => [
-          m.name,
-          String(m.total_bookings),
-          String(m.confirmed),
-          String(m.pending),
-          String(m.cancelled),
-          String(m.total_guests)
-        ]),
-        foot: [[
-          'TOTAL',
-          String(monthlyReport.data.reduce((s, m) => s + m.total_bookings, 0)),
-          String(monthlyReport.data.reduce((s, m) => s + m.confirmed, 0)),
-          String(monthlyReport.data.reduce((s, m) => s + m.pending, 0)),
-          String(monthlyReport.data.reduce((s, m) => s + m.cancelled, 0)),
-          String(monthlyReport.data.reduce((s, m) => s + m.total_guests, 0)),
-        ]],
-        styles: { fontSize: 8, cellPadding: 2.5 },
-        headStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
-        footStyles: { fillColor: teal, textColor: white, fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [240, 253, 250] },
-        margin: { left: 10, right: 10 },
-      });
-      y = pdf.lastAutoTable.finalY + 8;
-    }
+
 
     // ── Footer on last page ─────────────────────────────────────────────
     const pageCount = pdf.internal.getNumberOfPages();
