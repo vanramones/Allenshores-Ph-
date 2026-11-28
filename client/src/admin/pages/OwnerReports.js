@@ -734,38 +734,98 @@ const OwnerReports = () => {
                     <p className="text-muted">No bookings found in this date range</p>
                   </div>
                 ) : (
-                  <Table responsive hover className="mb-0">
-                    <thead>
-                      <tr>
-                        <th>Ref</th>
-                        <th>Customer</th>
-                        <th>Date</th>
-                        <th>People</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bookingsReport.bookings.map(booking => (
-                        <tr key={booking.id}>
-                          <td><code className="text-primary">{booking.booking_ref}</code></td>
-                          <td>
-                            <div className="fw-semibold">{booking.full_name}</div>
-                            <small className="text-muted">{booking.email}</small>
-                          </td>
-                          <td>{formatDate(booking.visit_date)}</td>
-                          <td>{booking.people}</td>
-                          <td>
-                            <Badge bg={
-                              booking.status === 'confirmed' ? 'success' :
-                              booking.status === 'pending' ? 'warning' : 'danger'
-                            }>
-                              {booking.status}
-                            </Badge>
-                          </td>
-                        </tr>
+                  <>
+                    {/* Summary cards */}
+                    <div className="d-flex gap-3 flex-wrap p-3" style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                      {[
+                        { label: 'Total Bookings', value: bookingsReport.stats.total, color: '#0f766e' },
+                        { label: 'Confirmed', value: bookingsReport.stats.confirmed, color: '#15803d' },
+                        { label: 'Pending', value: bookingsReport.stats.pending, color: '#a16207' },
+                        { label: 'Cancelled', value: bookingsReport.stats.cancelled, color: '#b91c1c' },
+                        { label: 'Total Guests', value: bookingsReport.stats.totalGuests, color: '#0369a1' },
+                        ...(bookingsReport.stats.totalRevenue > 0 ? [{
+                          label: 'Total Revenue',
+                          value: `₱${Number(bookingsReport.stats.totalRevenue).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`,
+                          color: '#7c3aed'
+                        }] : [])
+                      ].map(item => (
+                        <div key={item.label} style={{ background: '#fff', border: `1px solid ${item.color}22`, borderRadius: '8px', padding: '8px 16px', minWidth: '110px' }}>
+                          <div style={{ fontSize: '1.1rem', fontWeight: '700', color: item.color }}>{item.value}</div>
+                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{item.label}</div>
+                        </div>
                       ))}
-                    </tbody>
-                  </Table>
+                    </div>
+
+                    <Table responsive hover className="mb-0" style={{ fontSize: '0.875rem' }}>
+                      <thead style={{ background: 'linear-gradient(135deg, #0f766e, #0d9488)', color: '#fff' }}>
+                        <tr>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Ref #</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Full Name</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Email</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Phone</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Nationality</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Visit Date</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>People</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Visit Type</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Total</th>
+                          <th style={{ color: '#fff', borderBottom: 'none' }}>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookingsReport.bookings.map((booking, idx) => {
+                          const price = parseFloat(booking.beach_price || 0);
+                          const people = parseInt(booking.people || 0);
+                          const total = parseFloat(booking.total_amount || (price * people) || 0);
+                          return (
+                            <tr key={booking.id} style={{ background: idx % 2 === 0 ? '#f0fdfa' : '#fff' }}>
+                              <td><code style={{ color: '#0f766e', fontWeight: '600' }}>{booking.booking_ref}</code></td>
+                              <td><span className="fw-semibold">{booking.full_name}</span></td>
+                              <td>
+                                <a href={`mailto:${booking.email}`} style={{ color: '#0f766e', textDecoration: 'none', fontWeight: '500' }}>
+                                  {booking.email}
+                                </a>
+                              </td>
+                              <td>{booking.phone || <span className="text-muted">—</span>}</td>
+                              <td>{booking.nationality || <span className="text-muted">—</span>}</td>
+                              <td>{formatDate(booking.visit_date)}</td>
+                              <td className="text-center fw-semibold">{booking.people}</td>
+                              <td>
+                                <Badge bg="secondary" style={{ fontWeight: '500', fontSize: '0.75rem' }}>
+                                  {(booking.visit_type || '').replace('_', ' ')}
+                                </Badge>
+                              </td>
+                              <td className="fw-bold" style={{ color: '#7c3aed' }}>
+                                {total > 0 ? `₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '—'}
+                              </td>
+                              <td>
+                                <Badge bg={
+                                  booking.status === 'confirmed' ? 'success' :
+                                  booking.status === 'pending' ? 'warning' : 'danger'
+                                } text={booking.status === 'pending' ? 'dark' : undefined} pill>
+                                  {booking.status}
+                                </Badge>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot style={{ background: '#0f766e' }}>
+                        <tr>
+                          <td colSpan={6} style={{ color: '#fff', fontWeight: '700', paddingLeft: '12px' }}>TOTAL</td>
+                          <td className="text-center" style={{ color: '#fff', fontWeight: '700' }}>
+                            {bookingsReport.stats.totalGuests}
+                          </td>
+                          <td></td>
+                          <td style={{ color: '#fff', fontWeight: '700' }}>
+                            {bookingsReport.stats.totalRevenue > 0
+                              ? `₱${Number(bookingsReport.stats.totalRevenue).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+                              : '—'}
+                          </td>
+                          <td></td>
+                        </tr>
+                      </tfoot>
+                    </Table>
+                  </>
                 )}
               </Card.Body>
             </Card>
