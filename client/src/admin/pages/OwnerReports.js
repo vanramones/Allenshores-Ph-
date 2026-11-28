@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Card, Row, Col, Form, Button, Table, Badge, Tabs, Tab } from 'react-bootstrap';
+import { Card, Row, Col, Form, Button, Table, Badge, Tabs, Tab, Spinner } from 'react-bootstrap';
 import {
   FaFileAlt, FaCalendarAlt,
   FaUsers, FaStar, FaChartBar, FaFilePdf,
-  FaCheckCircle, FaClock, FaTimesCircle
+  FaCheckCircle, FaClock, FaTimesCircle,
+  FaChevronDown, FaChevronUp
 } from 'react-icons/fa';
 import { ownerAPI } from '../../services/api';
 import Loading from '../../components/common/Loading';
@@ -20,6 +21,9 @@ const OwnerReports = () => {
   const [monthlyReport, setMonthlyReport] = useState(null);
   const [reviewsReport, setReviewsReport] = useState(null);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [expandedMonth, setExpandedMonth] = useState(null);
+  const [monthBookings, setMonthBookings] = useState({});
+  const [monthLoading, setMonthLoading] = useState(null);
   const printRef = useRef();
 
   useEffect(() => {
@@ -77,11 +81,36 @@ const OwnerReports = () => {
 
   const handleYearChange = async (year) => {
     setSelectedYear(year);
+    setExpandedMonth(null);
+    setMonthBookings({});
     try {
       const res = await ownerAPI.getReportMonthly({ year });
       setMonthlyReport(res.data);
     } catch (error) {
       toast.error('Failed to load monthly report');
+    }
+  };
+
+  const handleMonthClick = async (month) => {
+    // month: { month: 1-12, name, total_bookings, ... }
+    if (expandedMonth === month.month) {
+      setExpandedMonth(null);
+      return;
+    }
+    setExpandedMonth(month.month);
+    if (monthBookings[month.month]) return; // already fetched
+    setMonthLoading(month.month);
+    try {
+      const monthNum = String(month.month).padStart(2, '0');
+      const daysInMonth = new Date(selectedYear, month.month, 0).getDate();
+      const from_date = `${selectedYear}-${monthNum}-01`;
+      const to_date = `${selectedYear}-${monthNum}-${daysInMonth}`;
+      const res = await ownerAPI.getReportBookings({ from_date, to_date });
+      setMonthBookings(prev => ({ ...prev, [month.month]: res.data.bookings || [] }));
+    } catch (err) {
+      toast.error('Failed to load bookings for this month');
+    } finally {
+      setMonthLoading(null);
     }
   };
 
@@ -365,74 +394,127 @@ const OwnerReports = () => {
                       <tbody>
                         {monthlyReport.data.map((month, idx) => {
                           const hasData = month.total_bookings > 0;
-                          const barWidth = Math.round((month.total_bookings / maxBookings) * 100);
+                          const isExpanded = expandedMonth === month.month;
+                          const isLoadingThis = monthLoading === month.month;
+                          const bkgs = monthBookings[month.month] || [];
                           return (
-                            <tr
-                              key={month.month}
-                              style={{
-                                background: hasData
-                                  ? (idx % 2 === 0 ? '#f0fdfa' : '#fff')
-                                  : (idx % 2 === 0 ? '#fafafa' : '#fff'),
-                                borderLeft: hasData ? '3px solid #0f766e' : '3px solid transparent',
-                                transition: 'background 0.2s'
-                              }}
-                            >
-                              <td style={{ paddingLeft: '16px', fontWeight: hasData ? '700' : '400', color: hasData ? '#0f766e' : '#6c757d' }}>
-                                {month.name}
-                              </td>
-                              <td>
-                                <span style={{
-                                  fontWeight: '700',
-                                  color: hasData ? '#1e293b' : '#adb5bd',
-                                  fontSize: hasData ? '1rem' : '0.9rem'
-                                }}>
-                                  {month.total_bookings}
-                                </span>
-                              </td>
-                              <td>
-                                {hasData ? (
-                                  <Badge bg="success" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
-                                    {month.confirmed}
-                                  </Badge>
-                                ) : <span className="text-muted">—</span>}
-                              </td>
-                              <td>
-                                {hasData ? (
-                                  <Badge bg="warning" text="dark" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
-                                    {month.pending}
-                                  </Badge>
-                                ) : <span className="text-muted">—</span>}
-                              </td>
-                              <td>
-                                {hasData ? (
-                                  <Badge bg="danger" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
-                                    {month.cancelled}
-                                  </Badge>
-                                ) : <span className="text-muted">—</span>}
-                              </td>
-                              <td>
-                                <span style={{ color: hasData ? '#0f766e' : '#adb5bd', fontWeight: hasData ? '600' : '400' }}>
-                                  {month.total_guests > 0 ? `${month.total_guests}` : '—'}
-                                </span>
-                              </td>
-                              <td style={{ minWidth: '120px' }}>
-                                {hasData ? (
-                                  <div style={{ display: 'flex', gap: '2px', height: '10px', borderRadius: '5px', overflow: 'hidden', background: '#e9ecef' }}>
-                                    {month.confirmed > 0 && (
-                                      <div style={{ width: `${(month.confirmed / month.total_bookings) * 100}%`, background: '#198754' }} title={`Confirmed: ${month.confirmed}`} />
+                            <React.Fragment key={month.month}>
+                              <tr
+                                onClick={() => handleMonthClick(month)}
+                                style={{
+                                  cursor: 'pointer',
+                                  background: isExpanded
+                                    ? '#ccfbf1'
+                                    : hasData
+                                      ? (idx % 2 === 0 ? '#f0fdfa' : '#fff')
+                                      : (idx % 2 === 0 ? '#fafafa' : '#fff'),
+                                  borderLeft: hasData ? '3px solid #0f766e' : '3px solid transparent',
+                                  transition: 'background 0.15s'
+                                }}
+                                title={hasData ? `Click to ${isExpanded ? 'collapse' : 'view bookings for'} ${month.name}` : ''}
+                              >
+                                <td style={{ paddingLeft: '16px', fontWeight: hasData ? '700' : '400', color: hasData ? '#0f766e' : '#6c757d' }}>
+                                  <span className="d-flex align-items-center gap-2">
+                                    {month.name}
+                                    {hasData && (
+                                      isExpanded
+                                        ? <FaChevronUp size={11} style={{ color: '#0f766e' }} />
+                                        : <FaChevronDown size={11} style={{ color: '#0f766e' }} />
                                     )}
-                                    {month.pending > 0 && (
-                                      <div style={{ width: `${(month.pending / month.total_bookings) * 100}%`, background: '#ffc107' }} title={`Pending: ${month.pending}`} />
-                                    )}
-                                    {month.cancelled > 0 && (
-                                      <div style={{ width: `${(month.cancelled / month.total_bookings) * 100}%`, background: '#dc3545' }} title={`Cancelled: ${month.cancelled}`} />
-                                    )}
-                                  </div>
-                                ) : (
-                                  <div style={{ height: '10px', borderRadius: '5px', background: '#e9ecef' }} />
-                                )}
-                              </td>
-                            </tr>
+                                  </span>
+                                </td>
+                                <td>
+                                  <span style={{ fontWeight: '700', color: hasData ? '#1e293b' : '#adb5bd', fontSize: hasData ? '1rem' : '0.9rem' }}>
+                                    {month.total_bookings}
+                                  </span>
+                                </td>
+                                <td>
+                                  {hasData ? (
+                                    <Badge bg="success" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>{month.confirmed}</Badge>
+                                  ) : <span className="text-muted">—</span>}
+                                </td>
+                                <td>
+                                  {hasData ? (
+                                    <Badge bg="warning" text="dark" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>{month.pending}</Badge>
+                                  ) : <span className="text-muted">—</span>}
+                                </td>
+                                <td>
+                                  {hasData ? (
+                                    <Badge bg="danger" pill style={{ fontSize: '0.8rem', padding: '4px 10px' }}>{month.cancelled}</Badge>
+                                  ) : <span className="text-muted">—</span>}
+                                </td>
+                                <td>
+                                  <span style={{ color: hasData ? '#0f766e' : '#adb5bd', fontWeight: hasData ? '600' : '400' }}>
+                                    {month.total_guests > 0 ? month.total_guests : '—'}
+                                  </span>
+                                </td>
+                                <td style={{ minWidth: '120px' }}>
+                                  {hasData ? (
+                                    <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: '#e9ecef' }}>
+                                      {month.confirmed > 0 && <div style={{ width: `${(month.confirmed / month.total_bookings) * 100}%`, background: '#198754' }} title={`Confirmed: ${month.confirmed}`} />}
+                                      {month.pending > 0 && <div style={{ width: `${(month.pending / month.total_bookings) * 100}%`, background: '#ffc107' }} title={`Pending: ${month.pending}`} />}
+                                      {month.cancelled > 0 && <div style={{ width: `${(month.cancelled / month.total_bookings) * 100}%`, background: '#dc3545' }} title={`Cancelled: ${month.cancelled}`} />}
+                                    </div>
+                                  ) : (
+                                    <div style={{ height: '10px', borderRadius: '5px', background: '#e9ecef' }} />
+                                  )}
+                                </td>
+                              </tr>
+                              {/* Expandable bookings row */}
+                              {isExpanded && (
+                                <tr style={{ background: '#f0fdfa' }}>
+                                  <td colSpan={7} style={{ padding: '0 16px 16px 32px', borderLeft: '3px solid #0f766e' }}>
+                                    <div style={{ marginTop: '12px' }}>
+                                      <div className="d-flex align-items-center gap-2 mb-2">
+                                        <FaCalendarAlt size={13} style={{ color: '#0f766e' }} />
+                                        <strong style={{ color: '#0f766e', fontSize: '0.9rem' }}>
+                                          Bookings for {month.name} {selectedYear}
+                                        </strong>
+                                      </div>
+                                      {isLoadingThis ? (
+                                        <div className="d-flex align-items-center gap-2 text-muted py-2">
+                                          <Spinner size="sm" animation="border" style={{ color: '#0f766e' }} />
+                                          <small>Loading bookings...</small>
+                                        </div>
+                                      ) : bkgs.length === 0 ? (
+                                        <small className="text-muted">No booking records found for this month.</small>
+                                      ) : (
+                                        <Table size="sm" bordered hover className="mb-0" style={{ background: '#fff', fontSize: '0.82rem', borderRadius: '8px', overflow: 'hidden' }}>
+                                          <thead style={{ background: '#0f766e', color: '#fff' }}>
+                                            <tr>
+                                              <th style={{ color: '#fff', borderBottom: 'none' }}>Reference</th>
+                                              <th style={{ color: '#fff', borderBottom: 'none' }}>Customer</th>
+                                              <th style={{ color: '#fff', borderBottom: 'none' }}>Visit Date</th>
+                                              <th style={{ color: '#fff', borderBottom: 'none' }}>People</th>
+                                              <th style={{ color: '#fff', borderBottom: 'none' }}>Status</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            {bkgs.map(b => (
+                                              <tr key={b.id}>
+                                                <td><code style={{ color: '#0f766e' }}>{b.booking_ref}</code></td>
+                                                <td>
+                                                  <div className="fw-semibold">{b.full_name}</div>
+                                                  <small className="text-muted">{b.email}</small>
+                                                </td>
+                                                <td>{formatDate(b.visit_date)}</td>
+                                                <td>{b.people}</td>
+                                                <td>
+                                                  <Badge bg={b.status === 'confirmed' ? 'success' : b.status === 'pending' ? 'warning' : 'danger'}
+                                                    text={b.status === 'pending' ? 'dark' : undefined} pill>
+                                                    {b.status}
+                                                  </Badge>
+                                                </td>
+                                              </tr>
+                                            ))}
+                                          </tbody>
+                                        </Table>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
                           );
                         })}
                       </tbody>
