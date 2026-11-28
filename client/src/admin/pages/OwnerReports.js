@@ -33,11 +33,16 @@ const OwnerReports = () => {
   const fetchReports = async () => {
     try {
       setLoading(true);
-      const [summaryRes, monthlyRes] = await Promise.all([
-        ownerAPI.getReportSummary(dateRange),
+      // Load all data on initial load (no date filter = all-time)
+      const [summaryRes, bookingsRes, reviewsRes, monthlyRes] = await Promise.all([
+        ownerAPI.getReportSummary({}),
+        ownerAPI.getReportBookings({}),
+        ownerAPI.getReportReviews({}),
         ownerAPI.getReportMonthly({ year: selectedYear })
       ]);
       setSummary(summaryRes.data);
+      setBookingsReport(bookingsRes.data);
+      setReviewsReport(reviewsRes.data);
       setMonthlyReport(monthlyRes.data);
     } catch (error) {
       console.error('Error fetching reports:', error);
