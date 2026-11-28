@@ -391,6 +391,27 @@ router.put('/:id', authMiddleware, superAdminOnly, notOwnerBeach, uploadFields, 
   }
 });
 
+// @route   PATCH /api/beaches/:id/amenities
+// @desc    Update only amenities for a beach (admin quick-save)
+// @access  Private (Super Admin only)
+router.patch('/:id/amenities', authMiddleware, superAdminOnly, async (req, res) => {
+  try {
+    const beachId = req.params.id;
+    const { amenities } = req.body;
+    let amenitiesArr = [];
+    if (amenities) {
+      try { amenitiesArr = JSON.parse(amenities); } catch { amenitiesArr = []; }
+    }
+    const { rows } = await db.query('SELECT id FROM beaches WHERE id = $1', [beachId]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Beach not found' });
+    await db.query('UPDATE beaches SET amenities = $1 WHERE id = $2', [amenitiesArr, beachId]);
+    res.json({ message: 'Amenities updated', amenities: amenitiesArr });
+  } catch (err) {
+    console.error('Patch amenities error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // @route   DELETE /api/beaches/:id/images/:imageId
 // @desc    Delete a beach image
 // @access  Private (Super Admin only, NOT for owner-protected beaches)

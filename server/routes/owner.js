@@ -591,6 +591,26 @@ router.get('/reports/reviews', async (req, res) => {
 // BEACH EDIT (Owner can edit only their own beach)
 // ═══════════════════════════════════════════════════════════
 
+// @route   PATCH /api/owner/beach/amenities
+// @desc    Update only amenities for owner's beach
+// @access  Private (Owner)
+router.patch('/beach/amenities', async (req, res) => {
+  try {
+    const beachId = req.beachId;
+    if (!beachId) return res.status(403).json({ message: 'Beach owner access required' });
+    const { amenities } = req.body;
+    let amenitiesArr = [];
+    if (amenities) {
+      try { amenitiesArr = JSON.parse(amenities); } catch { amenitiesArr = []; }
+    }
+    await db.query('UPDATE beaches SET amenities = $1 WHERE id = $2', [amenitiesArr, beachId]);
+    res.json({ message: 'Amenities updated', amenities: amenitiesArr });
+  } catch (err) {
+    console.error('Owner patch amenities error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // @route   PUT /api/owner/beach
 // @desc    Update owner's beach details + images
 // @access  Private (Owner)

@@ -128,9 +128,7 @@ const AdminBeaches = () => {
   const handleSaveAmenities = async () => {
     setSavingAmenities(true);
     try {
-      const formData = new FormData();
-      formData.append('amenities', JSON.stringify(editForm.amenities || []));
-      await beachesAPI.update(editBeach.id, formData);
+      await beachesAPI.updateAmenities(editBeach.id, editForm.amenities || []);
       toast.success('Amenities saved! Visible to users now.');
       fetchBeaches();
     } catch (error) {

@@ -77,6 +77,7 @@ export const beachesAPI = {
   update: (id, data) => api.put(`/beaches/${id}`, data, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),
+  updateAmenities: (id, amenities) => api.patch(`/beaches/${id}/amenities`, { amenities: JSON.stringify(amenities) }),
   delete: (id) => api.delete(`/beaches/${id}`)
 };
 
@@ -182,6 +183,7 @@ export const ownerAPI = {
   updateBeach: (data) => api.put('/owner/beach', data, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),
+  updateAmenities: (amenities) => api.patch('/owner/beach/amenities', { amenities: JSON.stringify(amenities) }),
   getBookings: (params) => api.get('/owner/bookings', { params }),
   updateBookingStatus: (id, status) => api.put(`/owner/bookings/${id}/status`, { status }),
   sendBookingEmail: (id, data) => api.post(`/owner/bookings/${id}/email`, data),

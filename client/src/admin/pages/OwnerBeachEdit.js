@@ -124,9 +124,7 @@ const OwnerBeachEdit = () => {
   const handleSaveAmenities = async () => {
     setSavingAmenities(true);
     try {
-      const data = new FormData();
-      data.append('amenities', JSON.stringify(formData.amenities));
-      await ownerAPI.updateBeach(data);
+      await ownerAPI.updateAmenities(formData.amenities);
       toast.success('Amenities saved! Visible to users now.');
     } catch (err) {
       toast.error('Failed to save amenities');
