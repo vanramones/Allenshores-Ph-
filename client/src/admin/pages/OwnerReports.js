@@ -221,13 +221,6 @@ const OwnerReports = () => {
         margin: { left: 10, right: 10 },
       });
       y = pdf.lastAutoTable.finalY + 8;
-    } else if (bookingsReport) {
-      if (y > 260) { pdf.addPage(); y = 15; }
-      sectionTitle('2. Bookings Detail');
-      pdf.setFontSize(9);
-      pdf.setTextColor(...gray);
-      pdf.text('No bookings found for the selected date range.', 13, y);
-      y += 10;
     }
 
     // ── 3. Reviews List ─────────────────────────────────────────────────
@@ -250,13 +243,6 @@ const OwnerReports = () => {
         margin: { left: 10, right: 10 },
       });
       y = pdf.lastAutoTable.finalY + 8;
-    } else if (reviewsReport) {
-      if (y > 260) { pdf.addPage(); y = 15; }
-      sectionTitle('3. Reviews');
-      pdf.setFontSize(9);
-      pdf.setTextColor(...gray);
-      pdf.text('No reviews found for the selected date range.', 13, y);
-      y += 10;
     }
 
     // ── 4. Monthly Stats ────────────────────────────────────────────────
