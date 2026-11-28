@@ -40,6 +40,7 @@ const AdminBeaches = () => {
   const [showPropertiesModal, setShowPropertiesModal] = useState(false);
   const [propertiesBeach, setPropertiesBeach] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [savingAmenities, setSavingAmenities] = useState(false);
   const [editForm, setEditForm] = useState({ ...emptyForm });
   const [addForm, setAddForm] = useState({ ...emptyForm });
   const [addImages, setAddImages] = useState([]);
@@ -121,6 +122,21 @@ const AdminBeaches = () => {
       toast.error(error.response?.data?.message || 'Failed to update beach');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveAmenities = async () => {
+    setSavingAmenities(true);
+    try {
+      const formData = new FormData();
+      formData.append('amenities', JSON.stringify(editForm.amenities || []));
+      await beachesAPI.update(editBeach.id, formData);
+      toast.success('Amenities saved! Visible to users now.');
+      fetchBeaches();
+    } catch (error) {
+      toast.error('Failed to save amenities');
+    } finally {
+      setSavingAmenities(false);
     }
   };
 
@@ -657,7 +673,7 @@ const AdminBeaches = () => {
                   }}>+ Add</Button>
                 </div>
                 {(editForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).length > 0 && (
-                  <div className="d-flex flex-wrap gap-2">
+                  <div className="d-flex flex-wrap gap-2 mb-3">
                     {(editForm.amenities || []).filter(a => !AMENITY_OPTIONS.includes(a)).map(custom => (
                       <span key={custom} className="badge bg-info d-inline-flex align-items-center gap-1 px-2 py-2" style={{ fontSize: '0.8rem' }}>
                         {custom}
@@ -667,6 +683,14 @@ const AdminBeaches = () => {
                     ))}
                   </div>
                 )}
+                <div className="mt-3">
+                  <Button variant="success" size="sm" onClick={handleSaveAmenities} disabled={savingAmenities}>
+                    {savingAmenities
+                      ? <><span className="spinner-border spinner-border-sm me-2" />Saving...</>
+                      : <><FaCheckCircle className="me-2" />Save Amenities</>}
+                  </Button>
+                  <small className="text-muted ms-2">Saves amenities immediately — visible to users right away.</small>
+                </div>
               </Col>
             </Row>
           </Form>

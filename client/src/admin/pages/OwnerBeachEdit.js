@@ -17,6 +17,7 @@ const OwnerBeachEdit = () => {
   const [submitting, setSubmitting] = useState(false);
   const [beach, setBeach] = useState(null);
   const [customAmenityInput, setCustomAmenityInput] = useState('');
+  const [savingAmenities, setSavingAmenities] = useState(false);
   const AMENITY_OPTIONS = [
     'Restrooms', 'Parking', 'Food Stalls', 'Wi-Fi', 'Life Guards',
     'First Aid', 'Shower Area', 'Changing Rooms', 'Picnic Area', 'Kayaking', 'Snorkeling'
@@ -118,6 +119,20 @@ const OwnerBeachEdit = () => {
 
   const handleSetPrimary = (imageId) => {
     setPrimaryImageId(imageId);
+  };
+
+  const handleSaveAmenities = async () => {
+    setSavingAmenities(true);
+    try {
+      const data = new FormData();
+      data.append('amenities', JSON.stringify(formData.amenities));
+      await ownerAPI.updateBeach(data);
+      toast.success('Amenities saved! Visible to users now.');
+    } catch (err) {
+      toast.error('Failed to save amenities');
+    } finally {
+      setSavingAmenities(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -455,7 +470,7 @@ const OwnerBeachEdit = () => {
             </div>
             {/* Show custom amenities as removable badges */}
             {formData.amenities.filter(a => !AMENITY_OPTIONS.includes(a)).length > 0 && (
-              <div className="d-flex flex-wrap gap-2">
+              <div className="d-flex flex-wrap gap-2 mb-3">
                 {formData.amenities.filter(a => !AMENITY_OPTIONS.includes(a)).map(custom => (
                   <Badge
                     key={custom}
@@ -472,6 +487,14 @@ const OwnerBeachEdit = () => {
                 ))}
               </div>
             )}
+            <div className="mt-3">
+              <Button variant="success" size="sm" onClick={handleSaveAmenities} disabled={savingAmenities}>
+                {savingAmenities
+                  ? <><span className="spinner-border spinner-border-sm me-2" />Saving...</>
+                  : <><FaCheckCircle className="me-2" />Save Amenities</>}
+              </Button>
+              <small className="text-muted ms-2">Saves amenities immediately — visible to users right away.</small>
+            </div>
           </Card.Body>
         </Card>
 
