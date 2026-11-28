@@ -397,19 +397,7 @@ const OwnerBeachEdit = () => {
           </Card.Header>
           <Card.Body>
             <Row className="g-3">
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Water Temperature</Form.Label>
-                  <Form.Control
-                    type="text"
-                    name="water_temp"
-                    value={formData.water_temp}
-                    onChange={handleChange}
-                    placeholder="e.g., 28°C"
-                  />
-                </Form.Group>
-              </Col>
-              <Col md={6}>
+              <Col md={12}>
                 <Form.Group>
                   <Form.Label>Weather Info</Form.Label>
                   <Form.Control

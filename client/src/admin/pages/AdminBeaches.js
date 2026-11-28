@@ -532,17 +532,6 @@ const AdminBeaches = () => {
                   </Form.Select>
                 </Form.Group>
               </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Water Temperature</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={editForm.water_temp}
-                    onChange={(e) => setEditForm({ ...editForm, water_temp: e.target.value })}
-                    placeholder="e.g., 28°C"
-                  />
-                </Form.Group>
-              </Col>
               <Col xs={12}>
                 <Form.Group>
                   <Form.Label>Description</Form.Label>
@@ -792,17 +781,6 @@ const AdminBeaches = () => {
                     <option value="Cove">Cove</option>
                     <option value="Resort">Resort</option>
                   </Form.Select>
-                </Form.Group>
-              </Col>
-              <Col md={6}>
-                <Form.Group>
-                  <Form.Label>Water Temperature</Form.Label>
-                  <Form.Control
-                    type="text"
-                    value={addForm.water_temp}
-                    onChange={(e) => setAddForm({ ...addForm, water_temp: e.target.value })}
-                    placeholder="e.g., 28°C"
-                  />
                 </Form.Group>
               </Col>
               <Col xs={12}>
