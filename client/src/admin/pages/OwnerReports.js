@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, Row, Col, Form, Button, Table, Badge, Tabs, Tab } from 'react-bootstrap';
 import {
-  FaFileAlt, FaCalendarAlt, FaUmbrellaBeach,
-  FaUsers, FaStar, FaChartBar, FaFilePdf, FaFileExcel,
+  FaFileAlt, FaCalendarAlt,
+  FaUsers, FaStar, FaChartBar, FaFilePdf,
   FaCheckCircle, FaClock, FaTimesCircle
 } from 'react-icons/fa';
 import { ownerAPI } from '../../services/api';
 import Loading from '../../components/common/Loading';
 import { toast } from 'react-toastify';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const OwnerReports = () => {
   const [loading, setLoading] = useState(true);
@@ -85,128 +85,61 @@ const OwnerReports = () => {
     }
   };
 
-  const exportToPDF = () => {
-    const printContent = printRef.current;
-    const originalContents = document.body.innerHTML;
-
-    document.body.innerHTML = `
-      <html>
-        <head>
-          <title>Beach Owner Report</title>
-          <style>
-            body { font-family: Arial, sans-serif; padding: 20px; }
-            h1 { color: #0f766e; }
-            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background: #0f766e; color: white; }
-            .stat-card { display: inline-block; padding: 15px; margin: 10px; border: 1px solid #ddd; border-radius: 8px; min-width: 150px; }
-            .stat-value { font-size: 24px; font-weight: bold; color: #0f766e; }
-            .stat-label { color: #666; font-size: 12px; }
-            @media print { body { -webkit-print-color-adjust: exact; } }
-          </style>
-        </head>
-        <body>
-          <h1>AllenShores PH - Beach Owner Report</h1>
-          <p>Beach: ${summary?.beach?.name || 'N/A'}</p>
-          <p>Generated: ${new Date().toLocaleString()}</p>
-          ${dateRange.from_date && dateRange.to_date ? `<p>Date Range: ${dateRange.from_date} to ${dateRange.to_date}</p>` : ''}
-          ${printContent.innerHTML}
-        </body>
-      </html>
-    `;
-
-    window.print();
-    document.body.innerHTML = originalContents;
-    window.location.reload();
-  };
-
-  const exportToExcel = (data, filename, sheetName = 'Report') => {
-    if (!data || data.length === 0) {
-      toast.warning('No data to export');
+  const exportToPDF = async () => {
+    if (!summary) {
+      toast.warning('No report data yet. Generate a report first.');
       return;
     }
-    const worksheet = XLSX.utils.json_to_sheet(data);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-    const maxWidth = 50;
-    const colWidths = Object.keys(data[0]).map(key => {
-      const maxLen = Math.max(key.length, ...data.map(row => String(row[key] || '').length));
-      return { wch: Math.min(maxLen + 2, maxWidth) };
-    });
-    worksheet['!cols'] = colWidths;
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    saveAs(blob, `${filename}_${new Date().toISOString().split('T')[0]}.xlsx`);
-    toast.success('Excel file exported successfully');
+    toast.info('Generating PDF, please wait...');
+    try {
+      const element = printRef.current;
+      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let y = 10;
+      // Header
+      pdf.setFontSize(14);
+      pdf.setTextColor(15, 118, 110);
+      pdf.text('AllenShores PH - Beach Owner Report', 10, y);
+      y += 7;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text(`Beach: ${summary?.beach?.name || 'N/A'}`, 10, y); y += 5;
+      pdf.text(`Generated: ${new Date().toLocaleString()}`, 10, y); y += 5;
+      if (dateRange.from_date && dateRange.to_date) {
+        pdf.text(`Date Range: ${dateRange.from_date} to ${dateRange.to_date}`, 10, y); y += 5;
+      }
+      y += 2;
+      // Split into pages if needed
+      let remaining = imgHeight;
+      let srcY = 0;
+      while (remaining > 0) {
+        const sliceH = Math.min(pageHeight - y - 10, remaining);
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = (sliceH / imgWidth) * canvas.width;
+        const ctx = sliceCanvas.getContext('2d');
+        ctx.drawImage(canvas, 0, srcY * (canvas.width / imgWidth), canvas.width, sliceCanvas.height, 0, 0, canvas.width, sliceCanvas.height);
+        pdf.addImage(sliceCanvas.toDataURL('image/png'), 'PNG', 10, y, imgWidth, sliceH);
+        srcY += sliceH;
+        remaining -= sliceH;
+        if (remaining > 0) { pdf.addPage(); y = 10; }
+      }
+      const beachName = (summary?.beach?.name || 'report').replace(/\s+/g, '_');
+      const dateStr = dateRange.from_date && dateRange.to_date ? `${dateRange.from_date}_to_${dateRange.to_date}` : new Date().toISOString().split('T')[0];
+      pdf.save(`${beachName}_Report_${dateStr}.pdf`);
+      toast.success('PDF downloaded successfully!');
+    } catch (err) {
+      console.error('PDF export error:', err);
+      toast.error('Failed to generate PDF');
+    }
   };
 
-  const exportAllToExcel = () => {
-    const workbook = XLSX.utils.book_new();
-    const beachName = summary?.beach?.name || 'Beach';
 
-    if (summary) {
-      const summaryData = [{
-        'Beach Name': summary.beach?.name || '',
-        'Location': summary.beach?.location || '',
-        'Price': summary.beach?.price || '',
-        'Total Bookings': summary.totalBookings,
-        'Confirmed Bookings': summary.confirmedBookings,
-        'Pending Bookings': summary.pendingBookings,
-        'Cancelled Bookings': summary.cancelledBookings,
-        'Total Guests': summary.totalGuests,
-        'Total Reviews': summary.totalReviews,
-        'Average Rating': summary.avgRating
-      }];
-      const summarySheet = XLSX.utils.json_to_sheet(summaryData);
-      XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
-    }
-
-    if (monthlyReport && monthlyReport.data) {
-      const monthlyData = monthlyReport.data.map(m => ({
-        'Month': m.name,
-        'Total Bookings': m.total_bookings,
-        'Confirmed': m.confirmed,
-        'Pending': m.pending,
-        'Cancelled': m.cancelled,
-        'Total Guests': m.total_guests
-      }));
-      const monthlySheet = XLSX.utils.json_to_sheet(monthlyData);
-      XLSX.utils.book_append_sheet(workbook, monthlySheet, 'Monthly Stats');
-    }
-
-    if (bookingsReport && bookingsReport.bookings && bookingsReport.bookings.length > 0) {
-      const bookingData = bookingsReport.bookings.map(b => ({
-        'Reference': b.booking_ref,
-        'Customer': b.full_name,
-        'Email': b.email,
-        'Phone': b.phone,
-        'Visit Date': formatDate(b.visit_date),
-        'People': b.people,
-        'Status': b.status
-      }));
-      const bookingSheet = XLSX.utils.json_to_sheet(bookingData);
-      XLSX.utils.book_append_sheet(workbook, bookingSheet, 'Bookings');
-    }
-
-    if (reviewsReport && reviewsReport.reviews && reviewsReport.reviews.length > 0) {
-      const reviewData = reviewsReport.reviews.map(r => ({
-        'Reviewer': r.reviewer_name || r.author || 'Anonymous',
-        'Rating': r.rating,
-        'Comment': r.comment,
-        'Date': formatDate(r.created_at)
-      }));
-      const reviewSheet = XLSX.utils.json_to_sheet(reviewData);
-      XLSX.utils.book_append_sheet(workbook, reviewSheet, 'Reviews');
-    }
-
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const dateStr = dateRange.from_date && dateRange.to_date
-      ? `${dateRange.from_date}_to_${dateRange.to_date}`
-      : new Date().toISOString().split('T')[0];
-    saveAs(blob, `${beachName.replace(/\s+/g, '_')}_Report_${dateStr}.xlsx`);
-    toast.success('Full Excel report exported successfully');
-  };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return 'N/A';
@@ -228,11 +161,8 @@ const OwnerReports = () => {
           </p>
         </div>
         <div className="d-flex gap-2 flex-wrap">
-          <Button variant="outline-primary" onClick={exportToPDF}>
-            <FaFilePdf className="me-1" /> PDF
-          </Button>
-          <Button variant="success" onClick={exportAllToExcel}>
-            <FaFileExcel className="me-1" /> Export Excel
+          <Button variant="primary" onClick={exportToPDF} style={{ background: '#0f766e', borderColor: '#0f766e' }}>
+            <FaFilePdf className="me-1" /> Download PDF
           </Button>
         </div>
       </div>
@@ -426,29 +356,8 @@ const OwnerReports = () => {
           {/* Bookings Tab */}
           <Tab eventKey="bookings" title="Bookings">
             <Card>
-              <Card.Header className="bg-white d-flex justify-content-between align-items-center">
+              <Card.Header className="bg-white">
                 <h5 className="mb-0 fw-bold">Bookings Report</h5>
-                {bookingsReport && (
-                  <Button
-                    variant="outline-success"
-                    size="sm"
-                    onClick={() => exportToExcel(
-                      bookingsReport.bookings.map(b => ({
-                        'Reference': b.booking_ref,
-                        'Customer': b.full_name,
-                        'Email': b.email,
-                        'Phone': b.phone,
-                        'Visit Date': formatDate(b.visit_date),
-                        'People': b.people,
-                        'Status': b.status
-                      })),
-                      'bookings_report',
-                      'Bookings'
-                    )}
-                  >
-                    <FaFileExcel className="me-1" /> Excel
-                  </Button>
-                )}
               </Card.Header>
               <Card.Body className="p-0">
                 {!bookingsReport ? (
@@ -501,26 +410,8 @@ const OwnerReports = () => {
           {/* Reviews Tab */}
           <Tab eventKey="reviews" title="Reviews">
             <Card>
-              <Card.Header className="bg-white d-flex justify-content-between align-items-center">
+              <Card.Header className="bg-white">
                 <h5 className="mb-0 fw-bold">Reviews Report</h5>
-                {reviewsReport && (
-                  <Button
-                    variant="outline-success"
-                    size="sm"
-                    onClick={() => exportToExcel(
-                      reviewsReport.reviews.map(r => ({
-                        'Reviewer': r.reviewer_name || r.author || 'Anonymous',
-                        'Rating': r.rating,
-                        'Comment': r.comment,
-                        'Date': formatDate(r.created_at)
-                      })),
-                      'reviews_report',
-                      'Reviews'
-                    )}
-                  >
-                    <FaFileExcel className="me-1" /> Excel
-                  </Button>
-                )}
               </Card.Header>
               <Card.Body>
                 {!reviewsReport ? (
