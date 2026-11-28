@@ -13,12 +13,17 @@ import { toast } from 'react-toastify';
 // Owner-protected beach IDs - Super Admin cannot edit/delete these
 const OWNER_BEACH_IDS = [2, 7, 11];
 
+const AMENITY_OPTIONS = [
+  'Restrooms', 'Parking', 'Food Stalls', 'Wi-Fi', 'Life Guards',
+  'First Aid', 'Shower Area', 'Changing Rooms', 'Picnic Area', 'Kayaking', 'Snorkeling'
+];
+
 const emptyForm = {
   name: '', location: '', region: '', price: 0, price_level: 'Budget',
   type: 'Beach', description: '',
   cottage_available: false, cottage_count: 0, cottage_price: 0,
   room_available: false, room_count: 0, room_price: 0,
-  water_temp: '', weather_info: ''
+  water_temp: '', weather_info: '', amenities: []
 };
 
 const AdminBeaches = () => {
@@ -90,7 +95,8 @@ const AdminBeaches = () => {
         room_count: b.room_count || 0,
         room_price: b.room_price || 0,
         water_temp: b.water_temp || '',
-        weather_info: b.weather_info || ''
+        weather_info: b.weather_info || '',
+        amenities: b.amenities || []
       });
       setShowEditModal(true);
     } catch (error) {
@@ -103,7 +109,7 @@ const AdminBeaches = () => {
     try {
       const formData = new FormData();
       Object.keys(editForm).forEach(key => {
-        formData.append(key, editForm[key]);
+        formData.append(key, key === 'amenities' ? JSON.stringify(editForm[key]) : editForm[key]);
       });
       await beachesAPI.update(editBeach.id, formData);
       toast.success('Beach updated successfully');
@@ -146,7 +152,7 @@ const AdminBeaches = () => {
     try {
       const formData = new FormData();
       Object.keys(addForm).forEach(key => {
-        formData.append(key, addForm[key]);
+        formData.append(key, key === 'amenities' ? JSON.stringify(addForm[key]) : addForm[key]);
       });
       // Add images
       addImages.forEach(file => {
@@ -610,6 +616,30 @@ const AdminBeaches = () => {
                   </Form.Select>
                 </Form.Group>
               </Col>
+              <Col xs={12}>
+                <hr />
+                <h6 className="text-muted mb-3">Amenities & Facilities</h6>
+              </Col>
+              <Col xs={12}>
+                <Row className="g-2">
+                  {AMENITY_OPTIONS.map(amenity => (
+                    <Col xs={6} md={4} key={amenity}>
+                      <Form.Check
+                        type="checkbox"
+                        id={`edit-amenity-${amenity}`}
+                        label={amenity}
+                        checked={(editForm.amenities || []).includes(amenity)}
+                        onChange={(e) => setEditForm(prev => ({
+                          ...prev,
+                          amenities: e.target.checked
+                            ? [...(prev.amenities || []), amenity]
+                            : (prev.amenities || []).filter(a => a !== amenity)
+                        }))}
+                      />
+                    </Col>
+                  ))}
+                </Row>
+              </Col>
             </Row>
           </Form>
         </Modal.Body>
@@ -823,6 +853,32 @@ const AdminBeaches = () => {
                     <option value="false">No</option>
                   </Form.Select>
                 </Form.Group>
+              </Col>
+
+              {/* Amenities */}
+              <Col xs={12}>
+                <hr />
+                <h6 className="text-muted mb-3">Amenities & Facilities</h6>
+              </Col>
+              <Col xs={12}>
+                <Row className="g-2">
+                  {AMENITY_OPTIONS.map(amenity => (
+                    <Col xs={6} md={4} key={amenity}>
+                      <Form.Check
+                        type="checkbox"
+                        id={`add-amenity-${amenity}`}
+                        label={amenity}
+                        checked={(addForm.amenities || []).includes(amenity)}
+                        onChange={(e) => setAddForm(prev => ({
+                          ...prev,
+                          amenities: e.target.checked
+                            ? [...(prev.amenities || []), amenity]
+                            : (prev.amenities || []).filter(a => a !== amenity)
+                        }))}
+                      />
+                    </Col>
+                  ))}
+                </Row>
               </Col>
 
               {/* Images */}

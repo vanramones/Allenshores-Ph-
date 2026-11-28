@@ -375,16 +375,15 @@ router.get('/reports/summary', async (req, res) => {
 
     const { from_date, to_date } = req.query;
 
+    // $1 is always beachId, so date params start at $2
     let dateCondition = '';
     let reviewCondition = '';
     let params = [];
-    let paramIdx = 1;
 
     if (from_date && to_date) {
-      dateCondition = `AND visit_date BETWEEN $${paramIdx} AND $${paramIdx + 1}`;
-      reviewCondition = `AND created_at BETWEEN $${paramIdx} AND $${paramIdx + 1}`;
+      dateCondition = `AND visit_date BETWEEN $2 AND $3`;
+      reviewCondition = `AND created_at BETWEEN $2 AND $3`;
       params = [from_date, to_date];
-      paramIdx += 2;
     }
 
     const { rows: reviewRows } = await db.query(
